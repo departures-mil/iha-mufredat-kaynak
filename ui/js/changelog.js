@@ -1,5 +1,9 @@
 /* Sürüm notları — "Yenilikler" penceresi ve Ayarlar › Hakkında */
 window.CHANGELOG = [
+  { v: '3.5.4',
+    tr: ["Açılış test penceresinin metni «merhaba» olarak sadeleştirildi (yalnız Windows Electron)."],
+    en: ["The startup test dialog shows «merhaba», can be closed and opens only once per version (Windows Electron only)."],
+    ar: ["أصبح نص نافذة الاختبار عند بدء التشغيل «merhaba»، ويمكن إغلاق النافذة وتفتح مرة واحدة لكل إصدار (لـ Windows Electron فقط)."] },
   { v: '3.5.3',
     tr: ["Açılışta bir kez, kapatılabilir küçük pencerede «deneme 1 2 3 4 5» bildirimi gösterilir (yalnız Windows Electron)."],
     en: ["A small closable dialog shows «deneme 1 2 3 4 5» once at startup (Windows Electron only)."],
