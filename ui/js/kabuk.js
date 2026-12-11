@@ -314,6 +314,12 @@
   }
   function started() {
     if (LEGACY) { setTimeout(bridge, 1200); return; }
+    if (window.fcHost && window.fcHost.platform === 'win32' && !FC.storage.get('denemeNotu.seen.' + VER)) {
+      setTimeout(function () {
+        ui.modal({ title: 'Deneme', cls: 'small', body: ui.el('p', { text: 'deneme 1 2 3 4 5' }) });
+        try { FC.storage.set('denemeNotu.seen.' + VER, true); } catch (e) { }
+      }, 1600);
+    }
     var wn = FC.whatsnew.start({ version: VER, notes: notes });
     if (!wn) setTimeout(function () { FC.onboarding.maybeStart(OB); }, 800);
   }
