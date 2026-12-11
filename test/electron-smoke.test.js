@@ -68,7 +68,23 @@ for (const [FXN, BOOT] of [['eski-kabuk-3.3', 'boot.js'], ['eski-kabuk-2.8', 'ma
   fs.writeFileSync(path.join(ota, 'state.json'), JSON.stringify({ current: b.ver, previous: null, pending: true, tries: 0 }));
   // eski ana süreci değiştirmeden ölçüm: küçük bir başlatıcı boot.js'i yükler, arayüz açılınca durumu yazar
   const pj = JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8')); pj.main = 'olcum.js'; fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify(pj));
+  const desktop = path.join(tmp, 'desktop');
+  fs.mkdirSync(desktop);
   fs.writeFileSync(path.join(app, 'olcum.js'), `const { app } = require('electron');
+app.setPath('appData', ${JSON.stringify(cfg)});
+app.setPath('desktop', ${JSON.stringify(desktop)});
+if (process.platform === 'win32') {
+  const childProcess = require('node:child_process');
+  const originalExecFile = childProcess.execFile;
+  childProcess.execFile = function (file, ...args) {
+    if (/^reg(?:[.]exe)?$/i.test(file)) {
+      const callback = args[args.length - 1];
+      if (typeof callback === 'function') queueMicrotask(() => callback(null, '', ''));
+      return;
+    }
+    return originalExecFile.call(this, file, ...args);
+  };
+}
 app.on('web-contents-created', (e, wc) => { wc.once('did-finish-load', () => setTimeout(async () => {
   let r; try { r = await wc.executeJavaScript("({ v: window.APP_VERSION, fcHost: !!window.fcHost, legacy: !!(window.Kabuk && Kabuk.legacy), bridge: !!document.querySelector('.iha-bridge'), topbar: !!document.querySelector('.topbar .topbar-actions'), winBtns: document.querySelectorAll('.topbar .win-controls button').length, errors: (window.__ihaErrors || []).slice(0, 5), cmd: Kabuk.bridgeCmd('https://github.com/x/y.exe', 'ab'.repeat(32), 'IhaMufredat-9.9.9-win-setup.exe') })"); }
   catch (er) { r = { error: String(er && er.message || er) }; }
