@@ -276,3 +276,7 @@
   };
   for (const l of Object.keys(X)) Object.assign(I18N[l], X[l]);
 })();
+
+Object.assign(I18N.tr, { revisionTitle: 'Revizyonları karşılaştır', revisionSave: 'Bu revizyonu kaydet', revisionBefore: 'Önceki', revisionAfter: 'Sonraki', revisionCurrent: 'Mevcut müfredat', revisionEmpty: 'Karşılaştırmak için önce bir revizyon seç.', revisionUnchanged: 'Değişen alan yok.', revisionStorageError: 'Revizyon kayıtlarına erişilemedi.' });
+Object.assign(I18N.en, { revisionTitle: 'Compare revisions', revisionSave: 'Save this revision', revisionBefore: 'Before', revisionAfter: 'After', revisionCurrent: 'Current curriculum', revisionEmpty: 'Select a saved revision to compare.', revisionUnchanged: 'No fields changed.', revisionStorageError: 'Revision storage is unavailable.' });
+Object.assign(I18N.ar, { revisionTitle: 'مقارنة المراجعات', revisionSave: 'حفظ هذه المراجعة', revisionBefore: 'قبل', revisionAfter: 'بعد', revisionCurrent: 'المنهج الحالي', revisionEmpty: 'اختر مراجعة محفوظة للمقارنة.', revisionUnchanged: 'لم تتغيّر أي حقول.', revisionStorageError: 'تعذّر الوصول إلى سجل المراجعات.' });

@@ -1,5 +1,5 @@
 {
- "tr": "• Açılış test penceresinin metni «merhaba» olarak sadeleştirildi (yalnız Windows Electron).",
- "en": "• The startup test dialog shows «merhaba», can be closed and opens only once per version (Windows Electron only).",
- "ar": "• أصبح نص نافذة الاختبار عند بدء التشغيل «merhaba»، ويمكن إغلاق النافذة وتفتح مرة واحدة لكل إصدار (لـ Windows Electron فقط)."
+ "tr": "• Kaydedilmiş müfredat revizyonlarındaki değişiklikleri karşılaştırın.",
+ "en": "• Compare changes between saved curriculum revisions.",
+ "ar": "• قارن التغييرات بين النسخ المحفوظة من المنهج."
 }

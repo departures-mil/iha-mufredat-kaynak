@@ -14,6 +14,66 @@
   const dr = (o) => (o && o._mt && o._mt.length ? ` <span class="mtd" title="${t('mtDraftHint')}">${t('mtDraft')}</span>` : '');
   const acts = (kind, id, extra) => `<div class="acts">${extra || ''}<button class="ib" data-a="up" title="${t('moveUp')}">${icon('up')}</button><button class="ib" data-a="down" title="${t('moveDown')}">${icon('down')}</button><button class="ib" data-a="edit" title="${t('edit')}">${icon('edit')}</button><button class="ib danger" data-a="del" title="${t('del')}">${icon('trash')}</button></div>`;
 
+  const revisionKey = () => 'iha_curriculum_revisions_' + Store.prog;
+  const languages = ['tr', 'en', 'ar'];
+  function revisionFields(curriculum) {
+    const fields = [];
+    function add(kind, id, position, values) {
+      for (const [label, value] of Object.entries(values)) {
+        for (const language of typeof value === 'object' && value !== null ? languages : ['']) {
+          const text = language ? value[language] || '' : String(value ?? '');
+          if (text) fields.push({ key: JSON.stringify([kind, id, label, language]), kind, position, label, language, text });
+        }
+      }
+    }
+    curriculum.levels.forEach((level, i) => {
+      const position = String(i + 1);
+      add('level', level.id, position, { title: level.title, prereq: level.prereq, goal: level.goal, hours: level.hours, offLabel: level.off ? '✓' : '' });
+      level.modules.forEach((module, j) => {
+        const code = `${position}.${j + 1}`;
+        add('module', module.id, code, { title: module.title, source: module.source, offLabel: module.off ? '✓' : '' });
+        module.items.forEach((item, k) => add('items', item.id, `${code}.${k + 1}`, { content: item.text, offLabel: item.off ? '✓' : '' }));
+      });
+    });
+    curriculum.flight.forEach((stage) => add('flightStage', stage.id, stage.code, { content: stage.content, passCond: stage.cond, parallelLevel: stage.level, offLabel: stage.off ? '✓' : '' }));
+    return fields;
+  }
+  function compareRevisions() {
+    let history;
+    try { history = JSON.parse(localStorage.getItem(revisionKey()) || '[]'); }
+    catch { UI.toast(t('revisionStorageError'), 'err'); return; }
+    if (!Array.isArray(history)) { UI.toast(t('revisionStorageError'), 'err'); return; }
+    const current = revisionFields(C());
+    const list = history.slice().reverse();
+    const date = (entry) => new Date(entry.time).toLocaleString();
+    const mm = modal(t('revisionTitle'), `<div class="tools"><button type="button" class="btn sm" id="revSave">${t('revisionSave')}</button>
+      <label class="fl">${t('revisionBefore')}<select id="revBefore"><option value="">—</option>${list.map((entry, i) => `<option value="${i}">${esc(date(entry))}</option>`).join('')}</select></label>
+      <label class="fl">${t('revisionAfter')}<select id="revAfter"><option value="">${t('revisionCurrent')}</option>${list.map((entry, i) => `<option value="${i}">${esc(date(entry))}</option>`).join('')}</select></label></div><div id="revDiff"></div>`, { wide: true });
+    const before = $('#revBefore', mm.el), after = $('#revAfter', mm.el);
+    const out = $('#revDiff', mm.el);
+    if (list.length) before.value = '0';
+    function render() {
+      if (before.value === '') { out.textContent = t('revisionEmpty'); return; }
+      const old = new Map(list[Number(before.value)].fields.map((row) => [row.key, row]));
+      const next = new Map((after.value === '' ? current : list[Number(after.value)].fields).map((row) => [row.key, row]));
+      const rows = [];
+      for (const key of new Set([...old.keys(), ...next.keys()])) {
+        const a = old.get(key), b = next.get(key), row = b || a;
+        if (a && b && a.text === b.text && a.position === b.position) continue;
+        const cell = (value) => value ? `<b>${esc(value.position)}</b> · <span dir="auto">${esc(value.text)}</span>` : '—';
+        rows.push(`<tr><th>${t(row.kind)} · ${t(row.label)}${row.language ? ` · ${esc(row.language.toUpperCase())}` : ''}</th><td>${cell(a)}</td><td>${cell(b)}</td></tr>`);
+      }
+      out.innerHTML = rows.length ? `<div class="tbl"><table class="t"><thead><tr><th>${t('content')}</th><th>${t('revisionBefore')}</th><th>${t('revisionAfter')}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<p class="muted">${t('revisionUnchanged')}</p>`;
+    }
+    before.onchange = after.onchange = render;
+    $('#revSave', mm.el).onclick = () => {
+      try { localStorage.setItem(revisionKey(), JSON.stringify(history.concat({ time: Date.now(), fields: current }))); }
+      catch { UI.toast(t('revisionStorageError'), 'err'); return; }
+      mm.close(); compareRevisions();
+    };
+    render();
+  }
+
   PAGES.curriculum = (m) => {
     const L = C().levels;
     m.innerHTML = `<div class="ph-row"><h2 class="ph">${icon('book')} ${esc(tx(C().title))} <span class="pill p-${Store.prog}">${t('prog_' + Store.prog)}</span></h2>
@@ -21,6 +81,7 @@
       <div class="tools"><div class="search">${icon('search')}<input id="cq" placeholder="${t('search')}" value="${esc(q)}"></div>
       <button class="btn sm" id="expAll">${t('expandAll')}</button><button class="btn sm" id="colAll">${t('collapseAll')}</button>
       <button class="btn sm" id="trAll" title="${t('fillMissingTr')}">${icon('translate')} ${t('fillMissingTr')}</button>
+      <button class="btn sm" id="revCompare">${t('revisionTitle')}</button>
       <label class="chk"><input type="checkbox" id="hideOff" ${hideOff ? 'checked' : ''}> ${t('hideOff')}</label><button class="btn sm ghost" id="ped">${icon('help')} ${t('pedagogy')}</button><button class="btn sm ghost" id="rst">${t('resetCurriculum')}</button><button class="btn pri" id="addLv">${icon('plus')} ${t('addLevel')}</button></div></div>
       <p class="muted sm">${t('dragHint')}</p>
       <div class="levels" id="lvList">${L.map((l, i) => levelHtml(l, i)).join('')}</div>
@@ -35,6 +96,7 @@
     $('#hideOff', m).onchange = (e) => { hideOff = e.target.checked; UI.keepPos(() => PAGES.curriculum(m)); };
     $('#ped', m).onclick = () => go('help', { anchor: 'ped' });
     $('#trAll', m).onclick = () => fillMissing();
+    $('#revCompare', m).onclick = compareRevisions;
     wire(m);
     // uçuş hattı
     $('#addSt', m).onclick = () => editStage(null);
