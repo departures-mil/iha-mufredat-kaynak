@@ -1,5 +1,5 @@
 {
- "tr": "• Yeni sürüm bulunduğunda açılışta güncelleme veya erteleme seçeneği gösterilir.",
- "en": "• Choose to install or defer a new update at startup.",
- "ar": "• اختر تثبيت التحديث الجديد أو تأجيله عند بدء التشغيل."
+ "tr": "• Yeni sürüm bulunduğunda açılışta güncelleme veya erteleme seçeneği gösterilir. Ertelenen sürüm bir sonraki açılışta yeniden hatırlatılır.",
+ "en": "• Choose to install or defer a new update at startup. If you defer, the prompt returns when you next open the application.",
+ "ar": "• اختر تثبيت التحديث الجديد أو تأجيله عند بدء التشغيل. إذا اخترت التأجيل، سيظهر التذكير مرة أخرى عند فتح التطبيق في المرة القادمة."
 }

@@ -1,6 +1,6 @@
 /* Sürüm notları — "Yenilikler" penceresi ve Ayarlar › Hakkında */
 window.CHANGELOG = [
-  {"v": "3.5.6", "tr": ["Yeni sürüm bulunduğunda açılışta güncelleme veya erteleme seçeneği gösterilir."], "en": ["Choose to install or defer a new update at startup."], "ar": ["اختر تثبيت التحديث الجديد أو تأجيله عند بدء التشغيل."]},
+  {"v": "3.5.6", "tr": ["Yeni sürüm bulunduğunda açılışta güncelleme veya erteleme seçeneği gösterilir. Ertelenen sürüm bir sonraki açılışta yeniden hatırlatılır."], "en": ["Choose to install or defer a new update at startup. If you defer, the prompt returns when you next open the application."], "ar": ["اختر تثبيت التحديث الجديد أو تأجيله عند بدء التشغيل. إذا اخترت التأجيل، سيظهر التذكير مرة أخرى عند فتح التطبيق في المرة القادمة."]},
   {"v": "3.5.5", "tr": ["Kaydedilmiş müfredat revizyonlarındaki değişiklikleri karşılaştırın. Kaydedilen iki müfredat arasında hangi alanların değiştiğini revizyon ekranında görebilirsiniz."], "en": ["Compare changes between saved curriculum revisions. The revision view shows which curriculum fields changed between the saved versions."], "ar": ["قارن التغييرات بين النسخ المحفوظة من المنهج. تعرض شاشة المراجعة الحقول التي تغيرت بين الإصدارات المحفوظة من المنهج الدراسي."]},
   { v: '3.5.4',
     tr: ["Açılış test penceresinin metni «merhaba» olarak sadeleştirildi (yalnız Windows Electron)."],
