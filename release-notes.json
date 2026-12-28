@@ -1,5 +1,5 @@
 {
- "tr": "• Yeni sürüm bulunduğunda aynı oturumda yalnızca bir güncelleme penceresi gösterilir. Ertelenen güncelleme sonraki açılışta yeniden sunulur.",
- "en": "• The application shows one prompt per update in each session. If you defer, it offers the update again on the next launch.",
- "ar": "• يعرض التطبيق نافذة واحدة لكل تحديث خلال الجلسة. إذا اخترت تأجيل التحديث فسيظهر التنبيه مرة أخرى عند فتح التطبيق في المرة القادمة."
+ "tr": "• Word dışa aktarımından önce müfredatı kontrol edin.\n• Çevirileri gözden geçirin ve onaylanan çevirileri çevrimdışı çeviri belleğinden yeniden kullanın.\n• Modüller için ders planı taslakları oluşturun.\n• Seçtiğiniz bir bölümü kayıtlı müfredat revizyonundan güvenle geri yükleyin.",
+ "en": "• Check the curriculum before exporting to Word.\n• Review translations and reuse approved translations from offline translation memory.\n• Create lesson-plan drafts for modules.\n• Safely restore a selected section from a saved curriculum revision.",
+ "ar": "• افحص المنهج قبل تصديره إلى Word.\n• راجع الترجمات وأعد استخدام الترجمات المعتمدة من ذاكرة الترجمة المتاحة دون اتصال.\n• أنشئ مسودات خطط الدروس للوحدات.\n• استعد قسمًا محددًا بأمان من مراجعة محفوظة للمنهج."
 }

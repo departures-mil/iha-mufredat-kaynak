@@ -140,6 +140,7 @@
   /* ---------- çok dilli alan düzenleyici ---------- */
   function triFields(name, val, o) {
     val = val || {}; o = o || {};
+    if (typeof val === 'string') val = { [window.LangGuard?.srcLang(val) || lang()]: val };
     const order = [lang(), ...['tr', 'en', 'ar'].filter((x) => x !== lang())];
     return `<div class="tri" data-tri="${name}">${order.map((l) => `<label class="fl"><span>${t('text' + l[0].toUpperCase() + l[1])}${l === lang() ? ' ★' : ''}</span>${o.area ? `<textarea rows="2" data-l="${l}" dir="${l === 'ar' ? 'rtl' : 'ltr'}">${esc(val[l] || '')}</textarea>` : `<input data-l="${l}" dir="${l === 'ar' ? 'rtl' : 'ltr'}" value="${esc(val[l] || '')}">`}</label>`).join('')}</div>`;
   }

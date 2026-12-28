@@ -280,3 +280,55 @@
 Object.assign(I18N.tr, { revisionTitle: 'Revizyonları karşılaştır', revisionSave: 'Bu revizyonu kaydet', revisionBefore: 'Önceki', revisionAfter: 'Sonraki', revisionCurrent: 'Mevcut müfredat', revisionEmpty: 'Karşılaştırmak için önce bir revizyon seç.', revisionUnchanged: 'Değişen alan yok.', revisionStorageError: 'Revizyon kayıtlarına erişilemedi.' });
 Object.assign(I18N.en, { revisionTitle: 'Compare revisions', revisionSave: 'Save this revision', revisionBefore: 'Before', revisionAfter: 'After', revisionCurrent: 'Current curriculum', revisionEmpty: 'Select a saved revision to compare.', revisionUnchanged: 'No fields changed.', revisionStorageError: 'Revision storage is unavailable.' });
 Object.assign(I18N.ar, { revisionTitle: 'مقارنة المراجعات', revisionSave: 'حفظ هذه المراجعة', revisionBefore: 'قبل', revisionAfter: 'بعد', revisionCurrent: 'المنهج الحالي', revisionEmpty: 'اختر مراجعة محفوظة للمقارنة.', revisionUnchanged: 'لم تتغيّر أي حقول.', revisionStorageError: 'تعذّر الوصول إلى سجل المراجعات.' });
+
+Object.assign(I18N.tr, {
+  title: 'Başlık',
+  wordReview: 'Word dışa aktarımından önce incele', wordContinue: 'Word dosyasını oluştur', wordReviewClear: 'Seçilen kapsamda incelenecek sorun bulunmadı.',
+  reviewTranslation: 'Çeviriyi incele', reviewSource: 'Kaynak metin', reviewDraft: 'Çeviri taslağı', reviewMemory: 'Çevrimdışı bellekten öner', reviewApprove: 'Onayla ve kaydet',
+  reviewChanged: 'Metin inceleme sırasında değişti. Güncel metni yeniden açın.',
+  review_Missing: 'Bu dilde metin eksik', review_Stale: 'Kaynak metin değişmiş', review_Draft: 'Çeviri henüz taslak', review_Language: 'Metin seçili dilde olmayabilir',
+  review_Empty: 'İçerik eksik', review_Outcomes: 'Kazanım ekleyin', review_Duration: 'Süreyi pozitif bir değer olarak girin',
+  review_Budget: 'Ders süresi bağlı seviyenin toplam süresini aşıyor', review_Range: 'Başlangıç seviyesi bitiş seviyesinden sonra',
+  review_numbers: 'Sayı veya yüzde', review_units: 'Ölçü birimi', review_codes: 'Başvuru kodu', review_timing: 'Önce/sonra', review_limit: 'Alt/üst sınır',
+  review_dayType: 'İş günü/takvim günü', review_terms: 'Sözlük terimi', review_list: 'Liste yapısı',
+  modulePlanDraft: 'Modülden ders taslağı oluştur', modulePlanChanged: 'Taslağın kaynak müfredatı veya değerlendirme ayarları değişti. Ders planını gözden geçirin.',
+  modulePlanInactive: 'Ders taslağı oluşturmak için modülü ve seviyeyi etkinleştirin.', modulePlanCompletion: 'Tamamlama oranı',
+  revisionSection: 'Geri yüklenecek bölüm', revisionRestore: 'Bölümü geri yükle',
+  revisionRestoreConfirm: '“{name}” bölümünün içeriği ve alt bölümleri seçilen revizyondaki hâline getirilsin mi?',
+  revisionRestoreConflict: 'Bölüm değişti veya taşınmış bir öğeyle çakışıyor. Geri yükleme uygulanmadı.',
+  revisionLegacy: 'Bu eski kayıt karşılaştırılabilir. Geri yükleme, bölüm içeriğini içeren bir kayıt gerektirir.',
+});
+Object.assign(I18N.en, {
+  title: 'Title',
+  wordReview: 'Review before Word export', wordContinue: 'Create Word document', wordReviewClear: 'No issues found in the selected scope.',
+  reviewTranslation: 'Review translation', reviewSource: 'Source text', reviewDraft: 'Translation draft', reviewMemory: 'Suggest from offline memory', reviewApprove: 'Approve and save',
+  reviewChanged: 'The text changed during review. Reopen it to see the current text.',
+  review_Missing: 'Localized text is missing', review_Stale: 'The source text changed', review_Draft: 'Unapproved translation draft', review_Language: 'Text may be in the wrong language',
+  review_Empty: 'Content is missing', review_Outcomes: 'Add learning outcomes', review_Duration: 'Enter a positive duration',
+  review_Budget: 'Lesson duration exceeds the linked level’s total time', review_Range: 'The starting level is after the ending level',
+  review_numbers: 'Number or percentage', review_units: 'Unit of measure', review_codes: 'Reference code', review_timing: 'Before/after', review_limit: 'Minimum/maximum',
+  review_dayType: 'Working day/calendar day', review_terms: 'Glossary term', review_list: 'List structure',
+  modulePlanDraft: 'Draft a lesson plan from this module', modulePlanChanged: 'The source curriculum or assessment settings changed. Review this lesson plan.',
+  modulePlanInactive: 'Enable the module and its level to create a lesson draft.', modulePlanCompletion: 'Completion threshold',
+  revisionSection: 'Section to restore', revisionRestore: 'Restore section',
+  revisionRestoreConfirm: 'Restore the content and subsections of “{name}” from the selected revision?',
+  revisionRestoreConflict: 'The section changed or conflicts with a moved item. The restore was cancelled.',
+  revisionLegacy: 'This older revision supports comparison. Restore requires a revision that contains the section content.',
+});
+Object.assign(I18N.ar, {
+  title: 'العنوان',
+  wordReview: 'المراجعة قبل تصدير Word', wordContinue: 'إنشاء مستند Word', wordReviewClear: 'لم تظهر مشكلات ضمن النطاق المحدد.',
+  reviewTranslation: 'مراجعة الترجمة', reviewSource: 'النص الأصلي', reviewDraft: 'مسودة الترجمة', reviewMemory: 'اقتراح من ذاكرة الترجمة المحلية', reviewApprove: 'اعتماد وحفظ',
+  reviewChanged: 'تغيّر النص أثناء المراجعة. أعد فتحه لعرض النص الحالي.',
+  review_Missing: 'النص بهذه اللغة مفقود', review_Stale: 'تغيّر النص الأصلي', review_Draft: 'مسودة ترجمة غير معتمدة', review_Language: 'قد يكون النص بلغة أخرى',
+  review_Empty: 'المحتوى مفقود', review_Outcomes: 'أضف مخرجات التعلّم', review_Duration: 'أدخل مدة أكبر من صفر',
+  review_Budget: 'مدة الدرس تتجاوز المدة الإجمالية للمستوى المرتبط', review_Range: 'مستوى البداية يأتي بعد مستوى النهاية',
+  review_numbers: 'رقم أو نسبة مئوية', review_units: 'وحدة قياس', review_codes: 'رمز مرجعي', review_timing: 'قبل/بعد', review_limit: 'الحد الأدنى/الأقصى',
+  review_dayType: 'يوم عمل/يوم تقويمي', review_terms: 'مصطلح من القاموس', review_list: 'بنية القائمة',
+  modulePlanDraft: 'إنشاء مسودة خطة درس من الوحدة', modulePlanChanged: 'تغيّر المنهج المصدر أو إعدادات التقييم. راجع خطة الدرس.',
+  modulePlanInactive: 'فعّل الوحدة ومستواها لإنشاء مسودة درس.', modulePlanCompletion: 'نسبة الإكمال المطلوبة',
+  revisionSection: 'القسم المراد استعادته', revisionRestore: 'استعادة القسم',
+  revisionRestoreConfirm: 'هل تريد استعادة محتوى «{name}» وأقسامه الفرعية من المراجعة المحددة؟',
+  revisionRestoreConflict: 'تغيّر القسم أو تعارض مع عنصر منقول. أُلغيت الاستعادة.',
+  revisionLegacy: 'يمكن مقارنة هذه المراجعة القديمة. تتطلب الاستعادة مراجعة تتضمن محتوى القسم.',
+});

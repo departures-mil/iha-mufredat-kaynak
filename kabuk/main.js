@@ -107,6 +107,14 @@ function smoke() {
   win.webContents.on('did-finish-load', () => {
     setTimeout(async () => {
       try {
+        if (process.env.IHA_SMOKE === 'publication') {
+          const script = fs.readFileSync(path.join(__dirname, '../test/fixtures/publication-smoke.js'), 'utf8');
+          await win.webContents.executeJavaScript(script);
+          clearTimeout(fail);
+          out({ ok: true });
+          app.exit(0);
+          return;
+        }
         const r = await win.webContents.executeJavaScript(`({
           fc: !!(window.FC && FC.updater && FC.topbar), host: window.FC && FC.host.kind, desktop: !!window.desktop,
           version: window.APP_VERSION, scheme: document.documentElement.dataset.scheme,

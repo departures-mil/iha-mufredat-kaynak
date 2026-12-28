@@ -255,7 +255,14 @@
       });
     },
     planMissing(p, mode) { mode = mode || p.mode || 'all'; return this.planRows(p).filter((r) => r.miss.length && (mode === 'any' || r.miss.length === r.rel.length)); },
-    planTopic(p, id) { if (p.custom && p.custom[id]) return { text: p.custom[id], custom: true }; const f = this.inProg(p.prog, () => this.findItem(id)); return f ? { text: f.item.text, code: this.inProg(p.prog, () => this.moduleCode(f.level, f.module)), f } : null; },
+    planTopic(p, id) {
+      if (p.custom && p.custom[id]) return { text: p.custom[id], custom: true };
+      return this.inProg(p.prog, () => {
+        const f = this.findItem(id), captured = p.moduleDraft?.topics?.[id];
+        if (!f && !captured) return null;
+        return { text: captured ?? f.item.text, code: f ? this.moduleCode(f.level, f.module) : '', f };
+      });
+    },
     flightMinutes(st) { return (st.flightLog || []).reduce((a, f) => a + (+f.minutes || 0), 0); },
   };
   window.Store = S;

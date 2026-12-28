@@ -116,6 +116,8 @@
     if (!text || !String(text).trim()) return { text, draft: false };
     if (!from || from === 'auto') from = detect(text);
     if (from === to) return { text, draft: false };
+    const approved = window.CurriculumReview?.approvedText(String(text).trim(), from, to);
+    if (approved) return { text: approved, draft: false };
     const exact = TM[from].get(norm(text, from)); if (exact && exact[to]) return { text: exact[to], draft: false };
     const fz = fuzzy(text, from); if (fz && fz[to]) return { text: fz[to], draft: true };
     // parçalara ayır: ayraçlar korunur, her parça önce hafızada aranır
@@ -177,7 +179,7 @@
     if (!drafts.size) return;
     for (const [part, c] of parts()) {
       let ch = false;
-      for (const o of triObjs(c)) for (const l of LANGS) if (o[l] && drafts.has(o[l])) { o._mt = Array.from(new Set([...(o._mt || []), l])); ch = true; }
+      for (const o of triObjs(c)) for (const l of LANGS) if (o[l] && drafts.has(o[l]) && !window.CurriculumReview?.isApproved(o, l)) { o._mt = Array.from(new Set([...(o._mt || []), l])); ch = true; }
       if (ch) touchPart(part, { silent: true });
     }
     drafts.clear(); TM = null;

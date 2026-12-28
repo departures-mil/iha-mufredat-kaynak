@@ -16,6 +16,43 @@
 
   const revisionKey = () => 'iha_curriculum_revisions_' + Store.prog;
   const languages = ['tr', 'en', 'ar'];
+  const sectionChildren = (node) => node.modules || node.items || [];
+  function sectionRefs(curriculum) {
+    const sections = [];
+    function add(kind, arr, parent) {
+      arr.forEach((node, idx) => {
+        sections.push({ kind, node, arr, idx, parent });
+        if (kind === 'level') add('module', node.modules, node.id);
+        if (kind === 'module') add('item', node.items, node.id);
+      });
+    }
+    add('level', curriculum.levels);
+    add('flight', curriculum.flight);
+    return sections;
+  }
+  function restoreSection(current, snapshot, kind, id) {
+    const live = sectionRefs(current), saved = sectionRefs(snapshot);
+    const target = live.find((s) => s.kind === kind && s.node.id === id);
+    const previous = saved.find((s) => s.kind === kind && s.node.id === id);
+    if (!target || !previous) return false;
+    const ids = (node) => [node.id, ...sectionChildren(node).flatMap(ids)];
+    const inside = new Set(ids(target.node));
+    const savedInside = new Set(ids(previous.node));
+    const outside = new Set(live.map((s) => s.node.id).filter((nodeId) => !inside.has(nodeId)));
+    if ([...savedInside].some((nodeId) => outside.has(nodeId))
+      || saved.some((s) => inside.has(s.node.id) && !savedInside.has(s.node.id))) return false;
+    const replacement = Store.clone(previous.node);
+    const currentNodes = new Map(live.filter((s) => inside.has(s.node.id)).map((s) => [s.node.id, s.node]));
+    function preserveResources(node) {
+      const currentNode = currentNodes.get(node.id);
+      if (currentNode?.res) node.res = currentNode.res;
+      else delete node.res;
+      sectionChildren(node).forEach(preserveResources);
+    }
+    preserveResources(replacement);
+    target.arr.splice(target.idx, 1, replacement);
+    return true;
+  }
   function revisionFields(curriculum) {
     const fields = [];
     function add(kind, id, position, values) {
@@ -43,7 +80,7 @@
     try { history = JSON.parse(localStorage.getItem(revisionKey()) || '[]'); }
     catch { UI.toast(t('revisionStorageError'), 'err'); return; }
     if (!Array.isArray(history)) { UI.toast(t('revisionStorageError'), 'err'); return; }
-    const current = revisionFields(C());
+    const currentProg = Store.prog;
     const list = history.slice().reverse();
     const date = (entry) => new Date(entry.time).toLocaleString();
     const mm = modal(t('revisionTitle'), `<div class="tools"><button type="button" class="btn sm" id="revSave">${t('revisionSave')}</button>
@@ -54,8 +91,9 @@
     if (list.length) before.value = '0';
     function render() {
       if (before.value === '') { out.textContent = t('revisionEmpty'); return; }
-      const old = new Map(list[Number(before.value)].fields.map((row) => [row.key, row]));
-      const next = new Map((after.value === '' ? current : list[Number(after.value)].fields).map((row) => [row.key, row]));
+      const entry = list[Number(before.value)];
+      const old = new Map(entry.fields.map((row) => [row.key, row]));
+      const next = new Map((after.value === '' ? revisionFields(C()) : list[Number(after.value)].fields).map((row) => [row.key, row]));
       const rows = [];
       for (const key of new Set([...old.keys(), ...next.keys()])) {
         const a = old.get(key), b = next.get(key), row = b || a;
@@ -64,10 +102,33 @@
         rows.push(`<tr><th>${t(row.kind)} · ${t(row.label)}${row.language ? ` · ${esc(row.language.toUpperCase())}` : ''}</th><td>${cell(a)}</td><td>${cell(b)}</td></tr>`);
       }
       out.innerHTML = rows.length ? `<div class="tbl"><table class="t"><thead><tr><th>${t('content')}</th><th>${t('revisionBefore')}</th><th>${t('revisionAfter')}</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<p class="muted">${t('revisionUnchanged')}</p>`;
+      if (after.value !== '') return;
+      if (!entry.snapshot) {
+        out.insertAdjacentHTML('afterbegin', `<p class="muted">${t('revisionLegacy')}</p>`);
+        return;
+      }
+      const current = sectionRefs(C());
+      const sections = sectionRefs(entry.snapshot).filter(({ kind, node }) =>
+        kind !== 'item' && current.some((s) => s.kind === kind && s.node.id === node.id));
+      out.insertAdjacentHTML('afterbegin', `<div class="tools">
+        <label class="fl">${t('revisionSection')}<select id="revSection">${sections.map(({ kind, node }, i) =>
+          `<option value="${i}">${t(kind === 'flight' ? 'flightStage' : kind)} · ${esc(tx(node.title) || node.code || node.id)}</option>`).join('')}</select></label>
+        <button class="btn sm" id="revRestore" ${sections.length ? '' : 'disabled'}>${t('revisionRestore')}</button></div>`);
+      $('#revRestore', out).onclick = async () => {
+        const { kind, node } = sections[+$('#revSection', out).value];
+        const currentNode = () => sectionRefs(C()).find((s) => s.kind === kind && s.node.id === node.id)?.node;
+        const beforeRestore = JSON.stringify(currentNode());
+        if (!(await confirmDlg(t('revisionRestoreConfirm', { name: tx(node.title) || node.code || node.id }), t('revisionRestore')))) return;
+        if (Store.prog !== currentProg || beforeRestore !== JSON.stringify(currentNode())
+          || !restoreSection(C(), entry.snapshot, kind, node.id)) { UI.toast(t('revisionRestoreConflict'), 'err'); return; }
+        save(); render(); UI.toast(t('saved'));
+      };
     }
     before.onchange = after.onchange = render;
     $('#revSave', mm.el).onclick = () => {
-      try { localStorage.setItem(revisionKey(), JSON.stringify(history.concat({ time: Date.now(), fields: current }))); }
+      try { localStorage.setItem(revisionKey(), JSON.stringify(history.concat({
+        time: Date.now(), fields: revisionFields(C()), snapshot: { levels: C().levels, flight: C().flight },
+      }))); }
       catch { UI.toast(t('revisionStorageError'), 'err'); return; }
       mm.close(); compareRevisions();
     };
@@ -124,7 +185,7 @@
     if (hideOff && md.off) return '';
     return `<div class="md ${md.off ? 'off' : ''}" data-kind="module" data-id="${md.id}" draggable="true">
       <div class="md-head"><span class="grip">${icon('grip')}</span><span class="code">${code}</span><div class="md-title"><b>${esc(tx(md.title))}${dr(md.title)}</b>${md.added ? ` <span class="tag">${t('added')}</span>` : ''}${md.source ? `<small>${icon('file')} ${esc(LangGuard.ptx(md.source))}</small>` : ''}</div>
-      ${sw(md)}${resBtn('module', md.id, md)}${acts('module', md.id, `<button class="ib" data-a="addItem" title="${t('addItem')}">${icon('plus')}</button>`)}</div>
+      ${sw(md)}${resBtn('module', md.id, md)}${acts('module', md.id, `<button class="ib" data-a="draftPlan" title="${t('modulePlanDraft')}" aria-label="${t('modulePlanDraft')}">${icon('cal')}</button><button class="ib" data-a="addItem" title="${t('addItem')}">${icon('plus')}</button>`)}</div>
       <ul class="items">${md.items.filter((it) => (!q || match(it.text) || match(md.title) || match(l.title)) && !(hideOff && it.off)).map((it) => `<li class="${it.off ? 'off' : ''}" data-kind="item" data-id="${it.id}" draggable="true"><span class="grip">${icon('grip')}</span><span class="it-text">${esc(tx(it.text))}${dr(it.text)}</span>${sw(it)}${resBtn('item', it.id, it)}${acts('item', it.id)}</li>`).join('')}</ul>
     </div>`;
   }
@@ -149,6 +210,7 @@
       else if (a === 'del') { if (await confirmDlg(kind === 'level' ? t('confirmDeleteLevel') : kind === 'module' ? t('confirmDeleteModule') : t('confirmDelete'))) { arr.splice(idx, 1); save(); UI.toast(t('deleted')); } }
       else if (a === 'addMod') { open.add(node.id); saveOpen(); editModule(node, null); }
       else if (a === 'addItem') editItem(node, null);
+      else if (a === 'draftPlan') UI.newModulePlan(loc.parent, node);
       else if (a === 'toggle') { node.off = !node.off; save(); UI.toast(node.off ? t('offDone') : t('onDone')); }
     }));
     // sürükle-bırak
@@ -178,22 +240,46 @@
   }
 
   /* ---------- düzenleme pencereleri ---------- */
-  function editLevel(l) {
+  async function readReviewed(mm, kind, node, field) {
+    const before = node[field];
+    const auto = $('.autotr', mm.el).checked;
+    const after = auto ? await readTriAuto(mm, field) : UI.readTri(mm.el, field);
+    if (before && typeof before === 'object') {
+      const draft = (before._mt || []).filter((lang) => before[lang] === after[lang]);
+      if (draft.length) after._mt = draft;
+    }
+    if (node.id || kind === 'curriculum') {
+      CurriculumReview.edited({ prog: Store.prog, kind, id: node.id, field }, before, after);
+    }
+    return after;
+  }
+  function finishEditor(mm, ref) {
+    wireTri(mm);
+    if (ref) {
+      $('.autotr', mm.el).checked = false;
+      $('.autotr', mm.el).closest('label').hidden = true;
+      $('.trnow', mm.el).hidden = true;
+      const target = ref.field === 'hours' ? $('#lh', mm.el) : $(`[data-tri="${ref.field || 'title'}"] [data-l="${ref.to || UI.lang()}"]`, mm.el);
+      if (target) setTimeout(() => target.isConnected && target.focus(), 0);
+    }
+    return mm;
+  }
+  function editLevel(l, ref, onClose) {
     const isNew = !l; l = l || { title: {}, prereq: {}, goal: {}, hours: 20 };
     const mm = modal(isNew ? t('addLevel') : t('editLevel'), `
       <h4>${t('level')}</h4>${triFields('title', l.title)}
       <h4>${t('prereq')}</h4>${triFields('prereq', l.prereq)}
       <h4>${t('goal')}</h4>${triFields('goal', l.goal, { area: true })}
       <label class="fl sm"><span>${t('duration')} (${t('hours')})</span><input type="number" id="lh" value="${l.hours || 0}" min="0"></label>`, {
-      wide: true, foot: triBlockFoot(), onOk: async (w) => {
-        const title = await readTriAuto(mm, 'title'); if (!title.tr && !title.en && !title.ar) { UI.toast(t('required'), 'err'); return false; }
-        Object.assign(l, { title, prereq: await readTriAuto(mm, 'prereq'), goal: await readTriAuto(mm, 'goal'), hours: +$('#lh', w).value || 0 });
+      wide: true, foot: triBlockFoot(), onClose, noFocus: !!ref, onOk: async (w) => {
+        const title = await readReviewed(mm, 'level', l, 'title'); if (!title.tr && !title.en && !title.ar) { UI.toast(t('required'), 'err'); return false; }
+        Object.assign(l, { title, prereq: await readReviewed(mm, 'level', l, 'prereq'), goal: await readReviewed(mm, 'level', l, 'goal'), hours: +$('#lh', w).value || 0 });
         if (isNew) { l.id = Store.uid('l'); l.modules = []; C().levels.push(l); open.add(l.id); saveOpen(); }
         save();
       } });
-    wireTri(mm);
+    return finishEditor(mm, ref);
   }
-  function editModule(level, md) {
+  function editModule(level, md, ref, onClose) {
     const isNew = !md; md = md || { title: {}, source: '', added: false, items: [] };
     const levels = C().levels;
     const mm = modal(isNew ? t('addModule') : t('editModule'), `
@@ -202,8 +288,8 @@
       <label class="chk"><input type="checkbox" id="madd" ${md.added ? 'checked' : ''}> ${t('addedTopic')}</label>
       <label class="fl"><span>${t('level')} (${t('moveTo')})</span><select id="mlv">${levels.map((x, i) => `<option value="${x.id}" ${x === level ? 'selected' : ''}>${i} — ${esc(tx(x.title))}</option>`).join('')}</select></label>
       ${isNew ? `<label class="fl"><span>${t('items')} (${t('optional')}) — ${t('oneLinePerItem')}</span><textarea id="mitems" rows="4"></textarea></label>` : ''}`, {
-      wide: true, foot: triBlockFoot(), onOk: async (w) => {
-        const title = await readTriAuto(mm, 'title'); if (!Object.values(title).some(Boolean)) { UI.toast(t('required'), 'err'); return false; }
+      wide: true, foot: triBlockFoot(), onClose, noFocus: !!ref, onOk: async (w) => {
+        const title = await readReviewed(mm, 'module', md, 'title'); if (!languages.some((l) => title[l])) { UI.toast(t('required'), 'err'); return false; }
         Object.assign(md, { title, source: $('#msrc', w).value.trim(), added: $('#madd', w).checked });
         const target = Store.findLevel($('#mlv', w).value) || level;
         if (isNew) {
@@ -215,41 +301,104 @@
         } else if (target !== level) { level.modules.splice(level.modules.indexOf(md), 1); target.modules.push(md); open.add(target.id); saveOpen(); }
         save();
       } });
-    wireTri(mm);
+    return finishEditor(mm, ref);
   }
-  function editItem(md, it) {
+  function editItem(md, it, ref, onClose) {
     const isNew = !it; it = it || { text: {} };
     const mods = []; C().levels.forEach((l, i) => l.modules.forEach((x, j) => mods.push({ x, label: i + '.' + (j + 1) + ' ' + tx(x.title) })));
     const mm = modal(isNew ? t('addItem') : t('editItem'), `${triFields('text', it.text, { area: true })}
       <label class="fl"><span>${t('module')} (${t('moveTo')})</span><select id="imd">${mods.map((o) => `<option value="${o.x.id}" ${o.x === md ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>`, {
-      wide: true, foot: triBlockFoot(), onOk: async (w) => {
-        const text = await readTriAuto(mm, 'text'); if (!Object.values(text).some(Boolean)) { UI.toast(t('required'), 'err'); return false; }
+      wide: true, foot: triBlockFoot(), onClose, noFocus: !!ref, onOk: async (w) => {
+        const text = await readReviewed(mm, 'item', it, 'text'); if (!languages.some((l) => text[l])) { UI.toast(t('required'), 'err'); return false; }
         it.text = text; const target = (Store.findModule($('#imd', w).value) || {}).module || md;
         if (isNew) { it.id = Store.uid('i'); target.items.push(it); }
         else if (target !== md) { md.items.splice(md.items.indexOf(it), 1); target.items.push(it); }
         save();
       } });
-    wireTri(mm);
+    return finishEditor(mm, ref);
   }
-  function editStage(f) {
+  function editStage(f, ref, onClose) {
     const isNew = !f; f = f || { code: 'U' + (C().flight.length + 1), level: '', content: {}, cond: {} };
     const mm = modal(isNew ? t('addStage') : t('edit'), `<div class="grid2"><label class="fl"><span>${t('flightStage')}</span><input id="fc" value="${esc(f.code)}"></label><label class="fl"><span>${t('parallelLevel')}</span><input id="fl" value="${esc(f.level)}"></label></div>
-      <h4>${t('content')}</h4>${triFields('content', f.content)}<h4>${t('passCond')}</h4>${triFields('cond', f.cond)}`, { wide: true, foot: triBlockFoot(), onOk: async (w) => {
-      Object.assign(f, { code: $('#fc', w).value.trim(), level: $('#fl', w).value.trim(), content: await readTriAuto(mm, 'content'), cond: await readTriAuto(mm, 'cond') });
+      <h4>${t('content')}</h4>${triFields('content', f.content)}<h4>${t('passCond')}</h4>${triFields('cond', f.cond)}`, { wide: true, foot: triBlockFoot(), onClose, noFocus: !!ref, onOk: async (w) => {
+      Object.assign(f, { code: $('#fc', w).value.trim(), level: $('#fl', w).value.trim(), content: await readReviewed(mm, 'flight', f, 'content'), cond: await readReviewed(mm, 'flight', f, 'cond') });
       if (isNew) { f.id = Store.uid('f'); C().flight.push(f); } save(); } });
-    wireTri(mm);
+    return finishEditor(mm, ref);
   }
+  function reviewNode(ref) {
+    if (ref.prog !== Store.prog) return;
+    if (ref.kind === 'curriculum') return C();
+    if (ref.kind === 'flight') return C().flight.find((f) => f.id === ref.id);
+    return locate(ref.kind, ref.id)?.node;
+  }
+  UI.editReviewField = (ref, onClose) => {
+    const node = reviewNode(ref);
+    if (!node) { onClose(); return; }
+    if (ref.kind === 'level') return editLevel(node, ref, onClose);
+    if (ref.kind === 'item') return editItem(locate('item', ref.id).parent, node, ref, onClose);
+    if (ref.kind === 'module') {
+      if (!ref.field) return editItem(node, null, ref, onClose);
+      return editModule(locate('module', ref.id).parent, node, ref, onClose);
+    }
+    if (ref.kind === 'flight') return editStage(node, ref, onClose);
+    const mm = modal(t('title'), triFields('title', node.title), {
+      foot: triBlockFoot(), onClose, noFocus: true, onOk: async () => {
+        const title = await readReviewed(mm, 'curriculum', node, 'title');
+        if (!languages.some((l) => title[l])) { UI.toast(t('required'), 'err'); return false; }
+        node.title = title; save();
+      },
+    });
+    return finishEditor(mm, ref);
+  };
+  UI.reviewTranslation = (ref, onClose) => {
+    const node = reviewNode(ref);
+    if (!node) { onClose(); return; }
+    const { value } = CurriculumReview;
+    const current = node[ref.field];
+    const original = value(current, ref.from), draft = value(current, ref.to);
+    if (!original) { onClose(); return; }
+    const mm = modal(t('reviewTranslation'), `<h4>${esc(ref.title)} · ${t(ref.label)}</h4>
+      <div class="grid2"><label class="fl">${t('reviewSource')} · ${t('langName_' + ref.from)}
+        <textarea readonly rows="5" lang="${ref.from}" dir="auto">${esc(original)}</textarea></label>
+      <label class="fl">${t('reviewDraft')} · ${t('langName_' + ref.to)}
+        <textarea id="reviewDraft" rows="5" lang="${ref.to}" dir="auto">${esc(draft)}</textarea></label></div>
+      <button class="btn sm" id="reviewMemory">${t('reviewMemory')}</button>
+      <p class="muted" role="status" id="reviewFlags"></p>`, {
+      wide: true, onClose, okText: t('reviewApprove'), onOk: () => {
+        const target = input.value.trim(), live = reviewNode(ref);
+        if (!target) { UI.toast(t('required'), 'err'); return false; }
+        if (!live || value(live[ref.field], ref.from) !== original || value(live[ref.field], ref.to) !== draft) {
+          UI.toast(t('reviewChanged'), 'err'); return;
+        }
+        live[ref.field] = CurriculumReview.approve(ref, live[ref.field], ref.from, ref.to, target);
+        OfflineTR.rebuild(); save();
+      },
+    });
+    const input = $('#reviewDraft', mm.el), output = $('#reviewFlags', mm.el);
+    function renderFlags() {
+      const issues = input.value.trim() ? reviewTranslation(original, input.value, ref.from, ref.to).issues : [{ kind: 'Missing' }];
+      output.textContent = issues.map(({ kind, expected }) => t('review_' + kind) + (expected ? ' (' + expected.join(', ') + ')' : '')).join(' · ');
+    }
+    input.oninput = renderFlags;
+    $('#reviewMemory', mm.el).onclick = () => {
+      input.value = OfflineTR.translate(original, ref.from, ref.to).text;
+      renderFlags();
+    };
+    renderFlags();
+  };
   /* Eksik çevirileri tamamla: bir dildeki metin boş ya da Türkçesiyle aynıysa çevir */
   async function fillMissing() {
     const objs = [];
     const add = (o) => { if (o && typeof o === 'object') objs.push(o); };
     add(C().title); C().levels.forEach((l) => { add(l.title); add(l.prereq); add(l.goal); l.modules.forEach((md) => { add(md.title); md.items.forEach((it) => add(it.text)); }); }); C().flight.forEach((f) => { add(f.content); add(f.cond); });
-    const todo = objs.filter((o) => ['tr', 'en', 'ar'].some((l) => !o[l] || (l !== 'tr' && o[l] === o.tr && /[a-zçğıöşü]{4,}/i.test(o.tr) && !/^[A-Za-z0-9 .,()\-/]+$/.test(o.tr))));
+    const todo = objs.filter((o) => languages.some((l) => !CurriculumReview.isApproved(o, l) &&
+      (!o[l] || (l !== 'tr' && o[l] === o.tr && /[a-zçğıöşü]{4,}/i.test(o.tr) && !/^[A-Za-z0-9 .,()\-/]+$/.test(o.tr)))));
     if (!todo.length) { UI.toast(t('nothingToTranslate')); return; }
     const mm = modal(t('fillMissingTr'), `<p>${t('translating')} <b id="trc">0</b> / ${todo.length}</p><div class="bar"><i id="trb" style="width:0"></i></div>`, { foot: '' , sticky: true});
     let n = 0, fail = 0;
     for (const o of todo) {
       for (const l of ['tr', 'en', 'ar']) {
+        if (CurriculumReview.isApproved(o, l)) continue;
         if (!o[l] || (l !== 'tr' && o[l] === o.tr)) { const src = o.tr || o.en || o.ar; const sl = o.tr ? 'tr' : o.en ? 'en' : 'ar'; if (l === sl) continue; try { o[l] = await translateText(src, sl, l); } catch (e) { fail++; } }
       }
       n++; const c = $('#trc', mm.el); if (c) { c.textContent = n; $('#trb', mm.el).style.width = (n / todo.length) * 100 + '%'; }

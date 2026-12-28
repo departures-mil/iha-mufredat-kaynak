@@ -79,7 +79,7 @@
       for (const o of OfflineTR.triObjs(c)) {
         for (const l of LANGS) {
           const bad = !o[l] || wrong(o[l], l);
-          if (!bad) continue;
+          if (!bad || window.CurriculumReview?.isApproved(o, l)) continue;
           const key = l + '\u0001' + (o[l] || '') + '\u0001' + (o.tr || o.en || o.ar || '');
           if (skip.has(key)) continue;
           const src = LANGS.find((x) => x !== l && o[x] && !wrong(o[x], x) && !(o._mt || []).includes(x));

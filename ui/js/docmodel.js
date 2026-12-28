@@ -212,6 +212,8 @@
       blocks.push({ t: 'kv', rows: [[c.L('date'), (l.date ? c.date(l.date) : '') + (l.time ? ' ' + l.time : '')], [c.L('planMinutes'), l.minutes ? l.minutes + ' ' + c.L('minShort') : ''], [c.L('instructor'), l.instructor || ''], [c.L('planStatus'), l.done ? c.L('planDoneTag') + ' (' + (l.attended || []).length + '/' + S.length + ')' : c.L('planPending')]] });
       blocks.push({ t: 'table', cols: [{ label: '#', w: 6, align: 'c' }, { label: c.L('planTopics'), w: 76 }, { label: c.L('planCode'), w: 18, align: 'c' }],
         rows: l.items.length ? l.items.map((id, k) => { const tp = Store.planTopic(p, id); return { type: 'row', cells: [{ text: String(k + 1) }, { text: c.T(TT(id)), text2: c.T2(TT(id)) }, { text: tp && tp.code ? tp.code : '★' }] }; }) : [{ type: 'row', cells: [{ text: '' }, { text: c.L('planEmptyLesson') }, { text: '' }] }] });
+      if (l.assessment) blocks.push({ t: 'p', text: c.L('levelEval') + ': ' + UI.planLessonAssessment(l, c.lang),
+        text2: c.lang2 ? c.L2('levelEval') + ': ' + UI.planLessonAssessment(l, c.lang2) : '' });
       if (l.note) blocks.push({ t: 'p', text: c.L('note') + ': ' + LangGuard.pl(l.note, c.lang) });
     });
     return { title: c.L('printPlan'), lang: c.lang, landscape: !!o.landscape, blocks };

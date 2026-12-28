@@ -68,8 +68,44 @@
     $('#pPrev', m).onclick = (e) => run(e.currentTarget, async () => { const { html } = await build(); preview(html); });
     $('#pPrint', m).onclick = (e) => run(e.currentTarget, async () => { const { html, model } = await build(); await Platform.printHtml(html, { title: model.title, landscape: isLand(model) }); });
     $('#pPdf', m).onclick = (e) => run(e.currentTarget, async () => { const { html, model } = await build(); const r = await Platform.savePdf(html, fname(model) + '.pdf', { landscape: isLand(model) }); if (r && r !== 'web-print' && r !== 'android-print') UI.toast(t('pdfSaved')); });
-    $('#pDocx', m).onclick = (e) => run(e.currentTarget, async () => { const { model, tpl } = await build(true); const blob = await RenderDOCX(model, Object.assign({}, o, { template: tpl, landscape: isLand(model) })); const r = await Platform.saveFile(fname(model) + '.docx', blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'); if (r) UI.toast(t('docxSaved')); });
+    $('#pDocx', m).onclick = (e) => {
+      const btn = e.currentTarget;
+      reviewWord(o, () => run($('#pDocx', m) || btn, async () => {
+        const { model, tpl } = await build(true);
+        const blob = await RenderDOCX(model, Object.assign({}, opts(), { template: tpl, landscape: isLand(model) }));
+        const r = await Platform.saveFile(fname(model) + '.docx', blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        if (r) UI.toast(t('docxSaved'));
+      }));
+    };
   };
+  function reviewWord(o, exportFile) {
+    const mm = modal(t('wordReview'), '<div id="wordFindings"></div>', {
+      wide: true, okText: t('wordContinue'),
+      onOk: () => { mm.close(); exportFile(); return false; },
+    });
+    function render() {
+      const rows = CurriculumReview.findings(o);
+      $('#wordFindings', mm.el).innerHTML = rows.length ? `<div class="tbl"><table class="t">
+        <thead><tr><th>${t('content')}</th><th>${t('wordReview')}</th><th></th></tr></thead>
+        <tbody>${rows.map((r, i) => `<tr><th><span dir="auto">${esc(r.title)}</span><br>${t(r.label)} ${r.to ? ' · ' + t('langName_' + r.to) : ''}</th>
+          <td>${r.issues.map((kind) => t('review_' + kind)).join(' · ')} ${esc(r.detail || '')}</td>
+          <td><div class="row"><button class="btn sm" data-edit="${i}">${t('edit')}</button>
+          ${r.from ? `<button class="btn sm" data-review="${i}">${t('reviewTranslation')}</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>`
+        : `<p>${t('wordReviewClear')}</p>`;
+      $$('[data-edit]', mm.el).forEach((b) => {
+        const r = rows[+b.dataset.edit];
+        b.onclick = () => {
+          if (r.kind === 'plan' || r.kind === 'options') {
+            mm.close();
+            if (r.kind === 'plan') UI.go('plans', { pid: r.id, focusLesson: r.lesson });
+            else $('[data-o=from]')?.focus();
+          } else UI.editReviewField(r, render);
+        };
+      });
+      $$('[data-review]', mm.el).forEach((b) => (b.onclick = () => UI.reviewTranslation(rows[+b.dataset.review], render)));
+    }
+    render();
+  }
   const isLand = (model) => (model.type === 'cert' ? true : !!(opts().landscape || model.landscape));
   const fname = (model) => (model.title || 'cikti').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 80) + '_v' + Platform.version;
   async function build(noHtml) {

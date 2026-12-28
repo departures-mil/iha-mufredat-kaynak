@@ -53,6 +53,12 @@ test('Electron: yeni kabuk açılır, çekirdek başlar, tam ekran, ayarlar sır
   assert.strictEqual(o.ok, true);
 });
 
+test('Electron: Word review, translation approval, module draft and scoped revision restore', { skip, timeout: 130000 }, () => {
+  const veri = fs.mkdtempSync(path.join(os.tmpdir(), 'iha-publication-'));
+  const o = run([ROOT, '--no-sandbox', '--disable-gpu'], { IHA_SMOKE: 'publication', IHA_VERI: veri }, 'IHA_SMOKE');
+  assert.strictEqual(o.ok, true, o.error);
+});
+
 for (const [FXN, BOOT] of [['eski-kabuk-3.3', 'boot.js'], ['eski-kabuk-2.8', 'main.js']]) test('ESKİ KÖPRÜ: ' + FXN + ' kabuğu köprü paketini açar → "Yeni kurulum gerekli", açılış onayı', { skip, timeout: 130000 }, () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'iha-eski-'));
   const app = path.join(tmp, 'app'), cfg = path.join(tmp, 'config');

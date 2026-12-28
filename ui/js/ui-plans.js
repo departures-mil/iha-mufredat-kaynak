@@ -10,6 +10,12 @@
   const topicCode = (p, id) => { const tp = Store.planTopic(p, id); return tp && tp.code ? tp.code : tp && tp.custom ? '★' : ''; };
   const modTitle = (p, l, lg) => { if (!l.mod) return ''; const f = Store.inProg(p.prog, () => Store.findModule(l.mod)); if (!f) return ''; return lg ? DocModel.tx(f.module.title, lg) : plainText(tx(f.module.title)); };
   UI.planLessonTitle = (p, l, lg) => l.title || modTitle(p, l, lg);
+  UI.planLessonAssessment = (l, lang = UI.lang()) => {
+    const data = l.assessment;
+    if (!data || typeof data === 'string') return data || '';
+    return DocModel.L('modulePlanCompletion', lang) + ' ' + data.passPct + '%'
+      + (data.requireExam ? ' · ' + DocModel.L('passScore', lang) + ' ' + data.passScore + '/100' : '');
+  };
   const pName = (p) => (p.name ? LangGuard.ptx(p.name) : t('planNameDef') + ' — ' + fmtDate(p.createdAt));
   UI.planName = pName;
   const assigned = (p) => new Set(p.lessons.flatMap((l) => l.items));
@@ -52,6 +58,38 @@
     pickStudents(Store.prog, [], create);
   }
   UI.newPlan = newPlan;
+  function moduleSource(level, module) {
+    const text = (obj) => typeof obj === 'string' ? obj : Object.fromEntries(['tr', 'en', 'ar'].map((l) => [l, obj?.[l] || '']));
+    const { passPct, requireExam, passScore } = Store.db.config.scoring;
+    return {
+      level: level.id, active: !level.off && !module.off, title: text(module.title),
+      hours: +level.hours || 0, wholeLevel: Store.actMods(level).length === 1,
+      outcomes: Store.actItems(module).map((it) => [it.id, text(it.text)]),
+      assessment: { passPct, requireExam: !!requireExam, passScore },
+    };
+  }
+  function changedSource(p) {
+    if (!p.moduleDraft) return false;
+    return Store.inProg(p.prog, () => {
+      const current = Store.findModule(p.moduleDraft.module);
+      return !current || JSON.stringify(moduleSource(current.level, current.module)) !== p.moduleDraft.baseline;
+    });
+  }
+  UI.newModulePlan = (level, module) => {
+    const src = moduleSource(level, module);
+    if (!src.active) { UI.toast(t('modulePlanInactive'), 'err'); return; }
+    const name = plainText(tx(module.title));
+    const lesson = {
+      id: uidL(), mod: module.id, title: name, date: '', time: '', minutes: src.wholeLevel && src.hours > 0 ? src.hours * 60 : '',
+      instructor: Store.db.config.institution.instructor || '', note: '', assessment: src.assessment,
+      items: src.outcomes.map(([id]) => id),
+    };
+    const p = Store.addPlan({
+      name, lessons: [lesson],
+      moduleDraft: { module: module.id, baseline: JSON.stringify(src), topics: Object.fromEntries(src.outcomes) },
+    });
+    go('plans', { pid: p.id });
+  };
 
   /* ---------- düzenleyici ---------- */
   function editor(m, p) {
@@ -83,6 +121,7 @@
           <label class="fl in sm"><span>${t('planMinutes')}</span><input type="number" min="0" data-lf="minutes" value="${l.minutes ?? ''}"></label>
           <label class="fl in"><span>${t('instructor')}</span><input data-lf="instructor" value="${esc(l.instructor || '')}"></label>
           <label class="fl in grow"><span>${t('note')}</span><input data-lf="note" value="${esc(l.note || '')}"></label></div>
+        ${l.assessment !== undefined ? `<label class="fl"><span>${t('levelEval')}</span><textarea rows="2" data-lf="assessment">${esc(UI.planLessonAssessment(l))}</textarea></label>` : ''}
         <ol class="lsi">${tot ? l.items.map((id, k) => `<li data-it="${id}"><span class="code">${topicCode(p, id)}</span><span class="it-text">${esc(topicText(p, id))}</span>
           <span class="sp"></span><button class="ib sm" data-ia="up">${icon('up')}</button><button class="ib sm" data-ia="down">${icon('down')}</button>
           ${p.lessons.length > 1 ? `<select class="mv" data-ia="move"><option value="">${t('planMoveTo')}…</option>${p.lessons.filter((x) => x.id !== l.id).map((x) => `<option value="${x.id}">${t('planLesson')} ${p.lessons.indexOf(x) + 1}</option>`).join('')}</select>` : ''}
@@ -95,6 +134,7 @@
       <div class="card"><div class="ph-row"><h3>${icon('users')} ${t('planStudents')} (${S.length})</h3><button class="btn sm" id="pStu">${icon('edit')} ${t('planAddStudents')}</button></div>
         <div class="chips">${S.map((s) => `<span class="chip2" data-sid="${s.id}">${esc(s.name)}<button class="ib sm" data-rmS="${s.id}">${icon('x')}</button></span>`).join('') || `<p class="muted">${t('planNoStudents')}</p>`}</div>
         <p class="muted sm">${t('planSummary', { m: all.length, a: all.length - pool.length - all.filter((r) => exc.has(r.id)).length, l: p.lessons.length, d: mins })}</p></div>
+      ${changedSource(p) ? `<p class="card" role="status">${t('modulePlanChanged')}</p>` : ''}
       <div class="plcols">
         <div class="card pool"><div class="ph-row"><h3>${icon('book')} ${t('planMissing')} <span class="pill">${pool.length}</span></h3>
           <div class="seg sm"><button class="${mode === 'all' ? 'on' : ''}" data-mode="all">${t('planModeAll')}</button><button class="${mode === 'any' ? 'on' : ''}" data-mode="any">${t('planModeAny')}</button></div></div>
@@ -198,7 +238,8 @@
       onOk: (w) => {
         const ids = $$('input[type=checkbox]', w).filter((c) => c.checked).map((c) => c.value); const d = $('#dD', w).value || today();
         l.marked = {}; l.journal = {};
-        const topics = l.items.filter((id) => !(p.custom && p.custom[id]));
+        const topics = Store.inProg(p.prog, () => l.items.filter((id) =>
+          !(p.custom && p.custom[id]) && (!p.moduleDraft || Store.findItem(id))));
         for (const sid of ids) {
           const s = Store.db.students[sid]; if (!s) continue;
           const set = [];
@@ -228,6 +269,13 @@
   PAGES.plans = (m, R) => {
     const p = R.pid ? Store.plan(R.pid) : null;
     if (R.pid && !p) R.pid = null;
-    if (p) editor(m, p); else listView(m);
+    if (p) {
+      editor(m, p);
+      if (R.focusLesson) {
+        const box = $$('.lesson', m).find((el) => el.dataset.lid === R.focusLesson);
+        R.focusLesson = null;
+        if (box) { box.scrollIntoView({ block: 'center' }); $('[data-lf=minutes]', box)?.focus(); }
+      }
+    } else listView(m);
   };
 })();
