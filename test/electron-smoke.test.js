@@ -59,6 +59,12 @@ test('Electron: Word review, translation approval, module draft and scoped revis
   assert.strictEqual(o.ok, true, o.error);
 });
 
+test('Electron: update prompt labels and actions in Turkish, English and Arabic', { skip, timeout: 130000 }, () => {
+  const veri = fs.mkdtempSync(path.join(os.tmpdir(), 'iha-update-prompt-'));
+  const o = run([ROOT, '--no-sandbox', '--disable-gpu'], { IHA_SMOKE: 'update-prompt', IHA_VERI: veri }, 'IHA_SMOKE');
+  assert.strictEqual(o.ok, true, o.error);
+});
+
 for (const [FXN, BOOT] of [['eski-kabuk-3.3', 'boot.js'], ['eski-kabuk-2.8', 'main.js']]) test('ESKİ KÖPRÜ: ' + FXN + ' kabuğu köprü paketini açar → "Yeni kurulum gerekli", açılış onayı', { skip, timeout: 130000 }, () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'iha-eski-'));
   const app = path.join(tmp, 'app'), cfg = path.join(tmp, 'config');
@@ -92,7 +98,7 @@ if (process.platform === 'win32') {
   };
 }
 app.on('web-contents-created', (e, wc) => { wc.once('did-finish-load', () => setTimeout(async () => {
-  let r; try { r = await wc.executeJavaScript("({ v: window.APP_VERSION, fcHost: !!window.fcHost, legacy: !!(window.Kabuk && Kabuk.legacy), bridge: !!document.querySelector('.iha-bridge'), topbar: !!document.querySelector('.topbar .topbar-actions'), winBtns: document.querySelectorAll('.topbar .win-controls button').length, errors: (window.__ihaErrors || []).slice(0, 5), cmd: Kabuk.bridgeCmd('https://github.com/x/y.exe', 'ab'.repeat(32), 'IhaMufredat-9.9.9-win-setup.exe') })"); }
+  let r; try { r = await wc.executeJavaScript("({ v: window.APP_VERSION, fcHost: !!window.fcHost, legacy: !!(window.Kabuk && Kabuk.legacy), bridge: !!document.querySelector('.iha-bridge'), bridgeChoices: [...document.querySelector('.iha-bridge').closest('.modal').querySelectorAll('.modal-footer button')].map(button => button.textContent.trim()), topbar: !!document.querySelector('.topbar .topbar-actions'), winBtns: document.querySelectorAll('.topbar .win-controls button').length, errors: (window.__ihaErrors || []).slice(0, 5), cmd: Kabuk.bridgeCmd('https://github.com/x/y.exe', 'ab'.repeat(32), 'IhaMufredat-9.9.9-win-setup.exe') })"); }
   catch (er) { r = { error: String(er && er.message || er) }; }
   process.stdout.write('IHA_ESKI ' + JSON.stringify(r) + '\\n'); setTimeout(() => app.exit(0), 300);
 }, 6000)); });
@@ -106,6 +112,7 @@ require('./${BOOT}');
   assert.strictEqual(o.fcHost, false);
   assert.strictEqual(o.legacy, true);
   assert.strictEqual(o.bridge, true, '"Yeni kurulum gerekli" penceresi');
+  assert.deepStrictEqual(o.bridgeChoices, ['Daha sonra', 'Sürümler sayfası', 'Şimdi güncelle']);
   assert.strictEqual(o.topbar, true);
   assert.strictEqual(o.winBtns, 4, 'eski kabukta da pencere düğmeleri (eski köprüyle)');
   assert.match(o.cmd, /Get-FileHash -Algorithm SHA256/);

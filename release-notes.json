@@ -1,5 +1,5 @@
 {
- "tr": "• Word dışa aktarımından önce müfredatı kontrol edin.\n• Çevirileri gözden geçirin ve onaylanan çevirileri çevrimdışı çeviri belleğinden yeniden kullanın.\n• Modüller için ders planı taslakları oluşturun.\n• Seçtiğiniz bir bölümü kayıtlı müfredat revizyonundan güvenle geri yükleyin.",
- "en": "• Check the curriculum before exporting to Word.\n• Review translations and reuse approved translations from offline translation memory.\n• Create lesson-plan drafts for modules.\n• Safely restore a selected section from a saved curriculum revision.",
- "ar": "• افحص المنهج قبل تصديره إلى Word.\n• راجع الترجمات وأعد استخدام الترجمات المعتمدة من ذاكرة الترجمة المتاحة دون اتصال.\n• أنشئ مسودات خطط الدروس للوحدات.\n• استعد قسمًا محددًا بأمان من مراجعة محفوظة للمنهج."
+ "tr": "• Güncelleme penceresi artık «Şimdi güncelle» ve «Daha sonra» seçeneklerini gösteriyor. Eski kurulumdan geçiş penceresi de aynı seçenekleri kullanıyor.",
+ "en": "• The update prompt now offers “Update now” and “Later”. The prompt for upgrading from a legacy installation uses the same labels.",
+ "ar": "• تعرض نافذة التحديث الآن خياري «حدّث الآن» و«لاحقًا». وتستخدم نافذة الترقية من تثبيت قديم التسميتين نفسيهما."
 }

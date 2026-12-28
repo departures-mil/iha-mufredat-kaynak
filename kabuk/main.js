@@ -107,8 +107,9 @@ function smoke() {
   win.webContents.on('did-finish-load', () => {
     setTimeout(async () => {
       try {
-        if (process.env.IHA_SMOKE === 'publication') {
-          const script = fs.readFileSync(path.join(__dirname, '../test/fixtures/publication-smoke.js'), 'utf8');
+        const fixture = { publication: 'publication-smoke.js', 'update-prompt': 'update-prompt-smoke.js' }[process.env.IHA_SMOKE];
+        if (fixture) {
+          const script = fs.readFileSync(path.join(__dirname, '../test/fixtures', fixture), 'utf8');
           await win.webContents.executeJavaScript(script);
           clearTimeout(fail);
           out({ ok: true });

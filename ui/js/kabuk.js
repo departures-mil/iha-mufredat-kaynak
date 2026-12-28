@@ -7,7 +7,7 @@
    ve ESKİ KABUK KÖPRÜSÜ:
    - Kabuk 2/3 (≤3.3, resources\app klasörü, eski raw kanal): bu arayüz eski kanaldan (iha-mufredat-guncelleme) ota\3.4
      klasörüne iner ve eski ana süreçte açılır (window.desktop var, window.fcHost yok). Burada "Yeni kurulum gerekli"
-     penceresi çıkar; "Kur" düğmesi küçük bir betikle kurulum programını GitHub sürümünden indirir, SHA-256'sını
+     penceresi çıkar; "Şimdi güncelle" düğmesi küçük bir betikle kurulum programını GitHub sürümünden indirir, SHA-256'sını
      latest.json ile doğrular, program kapanınca çalıştırır. Kurulum aynı klasöre yazar, eski resources\app klasörünü
      kaldırır (build/kurulum.nsh). Kayıtlar (%APPDATA%\IHAMufredatSistemi, app://mufredat kökeni) olduğu gibi kalır. */
 (function () {
@@ -29,8 +29,9 @@
       fcDiagTitle: 'Veri klasörü ve hata günlüğü',
       fcBridgeTitle: 'Yeni kurulum gerekli', fcBridgeBody: 'İHA Müfredat Sistemi {v} yeni bir kurulum programıyla gelir: tam ekran açılış, tek tuşla güncelleme (yalnızca değişen kısımlar indirilir), yeni görünüm ve renk şemaları. Bu sürümü bir kez kurun; sonraki güncellemeler program içinden kendiliğinden gelir.',
       fcBridgeSafe: 'Kayıtlarınız korunur: öğrenciler, müfredat, planlar, yedekler ve ayarlar aynı yerde kalır; yeni sürüm onları kendiliğinden açar.',
-      fcBridgeHow: '"Kur" düğmesi kurulum dosyasını GitHub\'dan indirir, doğrular ve program kapanınca çalıştırır. Kurulum birkaç saniye sürer ve programı yeniden açar.',
-      fcBridgeInstall: 'Kur', fcBridgeLater: 'Daha sonra', fcBridgePage: 'Sürümler sayfası', fcBridgeGoing: 'Kurulum indiriliyor; program birazdan kapanıp yeniden açılacak…',
+      fcBridgeHow: '“Şimdi güncelle” düğmesi kurulum dosyasını GitHub\'dan indirir, doğrular ve program kapanınca çalıştırır. Kurulum birkaç saniye sürer ve programı yeniden açar.',
+      fcUpdateNow: 'Şimdi güncelle', fcUpdateLater: 'Daha sonra',
+      fcBridgePage: 'Sürümler sayfası', fcBridgeGoing: 'Kurulum indiriliyor; program birazdan kapanıp yeniden açılacak…',
       fcFbSaved: 'Firebase yapılandırması kaydedildi. Ayarlar › Eşitleme\'de e-posta ve şifrenizle bağlanın.'
     },
     en: {
@@ -39,8 +40,9 @@
       fcDiagTitle: 'Data folder and error log',
       fcBridgeTitle: 'New installation required', fcBridgeBody: 'UAV Curriculum System {v} comes with a new installer: full-screen start, one-click updates (only changed parts are downloaded), a new look and colour schemes. Install this version once; later updates arrive by themselves inside the program.',
       fcBridgeSafe: 'Your records are kept: students, curriculum, plans, backups and settings stay where they are; the new version opens them automatically.',
-      fcBridgeHow: '"Install" downloads the installer from GitHub, verifies it and runs it when the program closes. Installation takes a few seconds and reopens the program.',
-      fcBridgeInstall: 'Install', fcBridgeLater: 'Later', fcBridgePage: 'Releases page', fcBridgeGoing: 'Downloading the installer; the program will close and reopen shortly…',
+      fcBridgeHow: '“Update now” downloads the installer from GitHub, verifies it and runs it when the program closes. Installation takes a few seconds and reopens the program.',
+      fcUpdateNow: 'Update now', fcUpdateLater: 'Later',
+      fcBridgePage: 'Releases page', fcBridgeGoing: 'Downloading the installer; the program will close and reopen shortly…',
       fcFbSaved: 'Firebase configuration saved. Connect with your e-mail and password in Settings › Sync.'
     },
     ar: {
@@ -49,8 +51,9 @@
       fcDiagTitle: 'مجلد البيانات وسجل الأخطاء',
       fcBridgeTitle: 'يلزم تثبيت جديد', fcBridgeBody: 'يأتي نظام منهج الطائرات المسيّرة {v} مع برنامج تثبيت جديد: فتح بملء الشاشة، وتحديث بنقرة واحدة (تُنزَّل الأجزاء المتغيرة فقط)، ومظهر جديد وأنظمة ألوان. ثبّت هذا الإصدار مرة واحدة؛ وستصل التحديثات اللاحقة تلقائياً داخل البرنامج.',
       fcBridgeSafe: 'سجلاتك محفوظة: الطلاب والمنهج والخطط والنسخ الاحتياطية والإعدادات تبقى في مكانها، ويفتحها الإصدار الجديد تلقائياً.',
-      fcBridgeHow: 'يقوم زر «تثبيت» بتنزيل برنامج التثبيت من GitHub والتحقق منه وتشغيله عند إغلاق البرنامج. يستغرق التثبيت بضع ثوانٍ ثم يُعاد فتح البرنامج.',
-      fcBridgeInstall: 'تثبيت', fcBridgeLater: 'لاحقاً', fcBridgePage: 'صفحة الإصدارات', fcBridgeGoing: 'جارٍ تنزيل برنامج التثبيت؛ سيُغلق البرنامج ويُعاد فتحه بعد قليل…',
+      fcBridgeHow: 'يقوم زر «حدّث الآن» بتنزيل برنامج التثبيت من GitHub والتحقق منه وتشغيله عند إغلاق البرنامج. يستغرق التثبيت بضع ثوانٍ ثم يُعاد فتح البرنامج.',
+      fcUpdateNow: 'حدّث الآن', fcUpdateLater: 'لاحقًا',
+      fcBridgePage: 'صفحة الإصدارات', fcBridgeGoing: 'جارٍ تنزيل برنامج التثبيت؛ سيُغلق البرنامج ويُعاد فتحه بعد قليل…',
       fcFbSaved: 'تم حفظ إعدادات Firebase. اتصل ببريدك الإلكتروني وكلمة المرور من الإعدادات › المزامنة.'
     }
   };
@@ -224,8 +227,8 @@
     if (txt) body.appendChild(ui.el('pre.notes', { text: txt, dir: 'auto', style: 'white-space:pre-wrap;font-family:inherit' }));
     if (p.size) body.appendChild(ui.el('p.muted.small', { text: FC.progress.mb(p.size) + (p.mode === 'patch' ? ' · ' + FC.t('fc.update.patchMode') : '') }));
     ui.modal({ title: FC.t('fc.update.avail', { v: p.version }), icon: 'download', body: body, buttons: [
-      { label: FC.t('fc.cancel'), cls: 'ghost' }, 'spacer',
-      { label: FC.t('fc.update'), icon: 'download', cls: 'primary', onClick: function () { try { Store.persistNow(); } catch (e) { } FC.updater.run().catch(function () { }); } }
+      { label: tt('fcUpdateLater'), cls: 'ghost' }, 'spacer',
+      { label: tt('fcUpdateNow'), icon: 'download', cls: 'primary', onClick: function () { try { Store.persistNow(); } catch (e) { } FC.updater.run().catch(function () { }); } }
     ] });
   }
   function startUpdater() {
@@ -283,9 +286,9 @@
     body.appendChild(ui.el('div.notice.ok', null, [ui.el('span', { html: ui.icon('check') }), ui.el('span', { text: tt('fcBridgeSafe') })]));
     body.appendChild(ui.el('p.muted', { text: tt('fcBridgeHow'), style: 'margin-top:12px' }));
     var m = ui.modal({ title: tt('fcBridgeTitle'), icon: 'download', body: body, buttons: [
-      { label: tt('fcBridgeLater'), cls: 'ghost' }, 'spacer',
+      { label: tt('fcUpdateLater'), cls: 'ghost' }, 'spacer',
       { label: tt('fcBridgePage'), onClick: function () { window.desktop.openUrl(releasesUrl()); return false; } },
-      { label: tt('fcBridgeInstall'), icon: 'download', cls: 'primary', onClick: function () {
+      { label: tt('fcUpdateNow'), icon: 'download', cls: 'primary', onClick: function () {
         UI.toast(tt('fcBridgeGoing'));
         legacyInstall().catch(function (e) { console.error(e); window.desktop.openUrl(setupUrl()); });
       } }

@@ -1,5 +1,9 @@
 /* Sürüm notları — "Yenilikler" penceresi ve Ayarlar › Hakkında */
 window.CHANGELOG = [
+  { v: '3.5.9',
+    tr: ["Güncelleme penceresi artık «Şimdi güncelle» ve «Daha sonra» seçeneklerini gösteriyor. Eski kurulumdan geçiş penceresi de aynı seçenekleri kullanıyor."],
+    en: ["The update prompt now offers “Update now” and “Later”. The prompt for upgrading from a legacy installation uses the same labels."],
+    ar: ["تعرض نافذة التحديث الآن خياري «حدّث الآن» و«لاحقًا». وتستخدم نافذة الترقية من تثبيت قديم التسميتين نفسيهما."] },
   { v: '3.5.8',
     tr: ["Word dışa aktarımından önce müfredatı kontrol edin.", "Çevirileri gözden geçirin ve onaylanan çevirileri çevrimdışı çeviri belleğinden yeniden kullanın.", "Modüller için ders planı taslakları oluşturun.", "Seçtiğiniz bir bölümü kayıtlı müfredat revizyonundan güvenle geri yükleyin."],
     en: ["Check the curriculum before exporting to Word.", "Review translations and reuse approved translations from offline translation memory.", "Create lesson-plan drafts for modules.", "Safely restore a selected section from a saved curriculum revision."],
