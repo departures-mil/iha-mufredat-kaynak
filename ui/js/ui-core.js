@@ -170,10 +170,10 @@
     if (page === 'plans' && !(extra && extra.pid)) R.pid = null; // v2.1: menüden açılınca liste
     if (page !== 'student') R.sid = extra && extra.sid ? extra.sid : R.sid;
     render(true);
-    document.body.classList.remove('nav-open');
+    setNavOpen(false);
   }
   function back() { const h = R.history.pop(); if (!h) return false; Object.assign(R, h); render(true); return true; }
-  window.__onBack = () => { if (modals.length) { modals[modals.length - 1](); return true; } if (document.body.classList.contains('nav-open')) { document.body.classList.remove('nav-open'); return true; } return back(); };
+  window.__onBack = () => { if (modals.length) { modals[modals.length - 1](); return true; } if (document.body.classList.contains('nav-open')) { setNavOpen(false); return true; } return back(); };
 
   const PAGES = {};
   const NAV = [['dashboard', 'dash', 'nav_dashboard'], ['curriculum', 'book', 'nav_curriculum'], ['students', 'users', 'nav_students'], ['assess', 'assess', 'nav_assess'], ['plans', 'cal', 'nav_plans'], ['print', 'print', 'nav_print'], ['danisman', 'spark', 'nav_danisman'], ['settings', 'gear', 'nav_settings'], ['help', 'help', 'nav_help']];
@@ -185,27 +185,34 @@
     document.title = plainText(t('appName')) + ' v' + Platform.version;
     $('#app').innerHTML = `
       <header class="topbar">
-        <button class="ib burger" id="burger">${icon('menu')}</button>
-        <div class="brand" id="brand"><div class="logo">${logoSvg()}</div><div><div class="bt"><span class="nfull">${t('appName')}</span><span class="nshort">${t('appShort')}</span> <span class="bver">v${Platform.version}</span></div><div class="bv">v${Platform.version} · ${tx(Store.cur().title)}</div></div></div>
+        <button class="ib burger" id="burger" type="button" aria-label="${esc(t('fcToolbarMenu'))}" aria-controls="sidebar" aria-expanded="false">${icon('menu')}</button>
+        <div class="brand" id="brand"><div class="logo">${logoSvg()}</div><div><div class="bt"><span class="nfull">${t('appName')}</span><span class="nshort">${t('appShort')}</span> <span class="bver">v${Platform.version}</span></div><div class="bv">v${Platform.version} · ${tx(Store.cur().title)}</div></div><button id="brandAction" type="button" aria-label="${esc(t('nav_dashboard'))}"></button></div>
         <div class="sp"></div>
         <div class="gsearch" id="gsWrap"></div>
         <div class="progsel p-${Store.prog}" title="${t('program')}">${icon('plane')}<select id="progSel">${Store.PROGS.map((p) => `<option value="${p}" ${p === Store.prog ? 'selected' : ''}>${t('prog_' + p)}</option>`).join('')}</select></div>
         <div class="langsel">${icon('globe')}<select id="langSel">${MODES.map((l) => `<option value="${l}" ${l === mode() ? 'selected' : ''}>${modeName(l)}</option>`).join('')}</select></div>
       </header>
-      <nav class="sidebar">${NAV.map(([p, ic, k]) => `<a class="nav" data-go="${p}">${icon(ic)}<span>${t(k)}</span></a>`).join('')}
+      <nav class="sidebar" id="sidebar">${NAV.map(([p, ic, k]) => p === 'settings'
+        ? `<button type="button" class="nav settings-nav" data-go="${p}">${icon(ic)}<span>${t(k)}</span></button>`
+        : `<a class="nav" data-go="${p}">${icon(ic)}<span>${t(k)}</span></a>`).join('')}
         <div class="navfoot">${icon('plane', 'big')}<div>${t('dataSafe')}</div></div></nav>
       <main id="main"></main>
-      <nav class="bottombar">${NAV.slice(0, 5).map(([p, ic, k]) => `<a class="bnav" data-go="${p}">${icon(ic)}<span>${t(k)}</span></a>`).join('')}</nav>
+      <nav class="bottombar">${NAV.slice(0, 5).map(([p, ic, k]) => `<a class="bnav" data-go="${p}">${icon(ic)}<span>${t(k)}</span></a>`).join('')}
+        <button type="button" class="bnav settings-nav" data-go="settings" aria-label="${esc(t('nav_settings'))}" title="${esc(t('nav_settings'))}">${icon('gear')}</button></nav>
       <div class="scrim" id="scrim"></div>`;
     $('#langSel').onchange = (e) => setLang(e.target.value);
     $('#progSel').onchange = (e) => { setProgram(e.target.value); };
-    $('#burger').onclick = () => document.body.classList.toggle('nav-open');
-    $('#scrim').onclick = () => document.body.classList.remove('nav-open');
-    $('#brand').onclick = () => go('dashboard');
+    $('#burger').onclick = () => setNavOpen(!document.body.classList.contains('nav-open'));
+    $('#scrim').onclick = () => setNavOpen(false);
+    $('#brandAction').onclick = () => go('dashboard');
     if (window.Kabuk) Kabuk.topbar($('.topbar')); // 3.4: ortak çekirdek üst çubuğu (Eşitle · Wi-Fi · Güncelle · tema · dil | pencere)
     $$('[data-go]').forEach((a) => (a.onclick = () => go(a.dataset.go)));
     syncChip();
     if (window.GSearch) GSearch.mount();
+  }
+  function setNavOpen(open) {
+    document.body.classList.toggle('nav-open', open);
+    $('#burger')?.setAttribute('aria-expanded', String(open));
   }
   /* v1.5: çalışılan eğitim programını değiştirir (Genel / Kanatlı / FPV) */
   function setProgram(p, keepPage) {

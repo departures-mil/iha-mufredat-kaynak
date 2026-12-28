@@ -1,5 +1,9 @@
 /* Sürüm notları — "Yenilikler" penceresi ve Ayarlar › Hakkında */
 window.CHANGELOG = [
+  { v: '3.5.10',
+    tr: ["Ayarlar › Üst şerit bölümünde her düğmeyi ayrı ayrı gizleyebilir veya geri ekleyebilirsiniz. Ayarlara gezinme menüsünden veya Ctrl+, ile de ulaşabilirsiniz."],
+    en: ["Show or hide each button in Settings › Top toolbar. Settings is also available from navigation or by pressing Ctrl+comma."],
+    ar: ["أظهر أو أخفِ كل زر على حدة من الإعدادات › الشريط العلوي. يمكنك أيضًا فتح الإعدادات من قائمة التنقل أو بالضغط على Ctrl مع مفتاح الفاصلة."] },
   { v: '3.5.9',
     tr: ["Güncelleme penceresi artık «Şimdi güncelle» ve «Daha sonra» seçeneklerini gösteriyor. Eski kurulumdan geçiş penceresi de aynı seçenekleri kullanıyor."],
     en: ["The update prompt now offers “Update now” and “Later”. The prompt for upgrading from a legacy installation uses the same labels."],

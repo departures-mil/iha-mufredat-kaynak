@@ -24,6 +24,7 @@
   /* ---------- metinler (uygulama sözlüğüne eklenir) ---------- */
   var TXT = {
     tr: {
+      fcToolbarTitle: 'Üst şerit', fcToolbarMenu: 'Yan menü',
       fcArchiveTitle: 'Arşiv (silinen kayıtlar)', fcArchiveHelp: 'Silinen öğrenciler ve ders programları kalıcı olarak silinmez; burada durur ve geri alınabilir. Başka cihazda silinenler de eşitlemeyle buraya gelir.',
       fcArchiveNone: 'Arşivde kayıt yok.', fcArchiveSrc: 'öbür cihazda silindi (arşiv)', fcArchiveRestore: 'Geri al', fcArchiveRestored: 'Kayıt geri alındı.', fcArchiveStudent: 'Öğrenci', fcArchivePlan: 'Ders programı',
       fcDiagTitle: 'Veri klasörü ve hata günlüğü',
@@ -35,6 +36,7 @@
       fcFbSaved: 'Firebase yapılandırması kaydedildi. Ayarlar › Eşitleme\'de e-posta ve şifrenizle bağlanın.'
     },
     en: {
+      fcToolbarTitle: 'Top toolbar', fcToolbarMenu: 'Sidebar menu',
       fcArchiveTitle: 'Archive (deleted records)', fcArchiveHelp: 'Deleted students and lesson plans are never removed permanently; they stay here and can be restored. Records deleted on another device also arrive here through sync.',
       fcArchiveNone: 'The archive is empty.', fcArchiveSrc: 'deleted on another device (archive)', fcArchiveRestore: 'Restore', fcArchiveRestored: 'Record restored.', fcArchiveStudent: 'Student', fcArchivePlan: 'Lesson plan',
       fcDiagTitle: 'Data folder and error log',
@@ -46,6 +48,7 @@
       fcFbSaved: 'Firebase configuration saved. Connect with your e-mail and password in Settings › Sync.'
     },
     ar: {
+      fcToolbarTitle: 'الشريط العلوي', fcToolbarMenu: 'القائمة الجانبية',
       fcArchiveTitle: 'الأرشيف (السجلات المحذوفة)', fcArchiveHelp: 'لا يُحذف الطلاب وخطط الدروس المحذوفة نهائياً؛ تبقى هنا ويمكن استعادتها. والسجلات المحذوفة على جهاز آخر تصل إلى هنا أيضاً عبر المزامنة.',
       fcArchiveNone: 'الأرشيف فارغ.', fcArchiveSrc: 'حُذف على جهاز آخر (أرشيف)', fcArchiveRestore: 'استعادة', fcArchiveRestored: 'تمت استعادة السجل.', fcArchiveStudent: 'طالب', fcArchivePlan: 'خطة درس',
       fcDiagTitle: 'مجلد البيانات وسجل الأخطاء',
@@ -118,6 +121,50 @@
 
   /* ---------- üst çubuk: bir kez kurulur, uygulama başlığı her yeniden çizildiğinde yerine takılır ---------- */
   var tb = null;
+  // Kimlikler Store.local.ui.topbarHidden içinde saklanır.
+  var topbarActions = [
+    ['menu', '#burger', 'fcToolbarMenu'],
+    ['dashboard', '#brandAction', 'nav_dashboard'],
+    ['search', '#gsWrap', 'gSearchPh'],
+    ['program', '.progsel', 'program'],
+    ['announcements', '.ann-btn', 'fc.ann.title'],
+    ['agent', '.agent-btn', 'fc.agent.title'],
+    ['cloud-sync', '.sync-act', 'fc.sync'],
+    ['lan', '.lan-act', 'fc.lan'],
+    ['update', '.top-act-wrap', 'fc.update'],
+    ['theme', '.theme-btn', 'fc.theme'],
+    ['language', '.langsel', 'fc.lang'],
+    ['settings', '.iha-settings-act', 'nav_settings'],
+    ['minimize', '[data-win="minimize"]', 'fc.win.minimize'],
+    ['half', '[data-win="half"]', 'fc.win.half'],
+    ['fullscreen', '[data-win="fullscreen"]', 'fc.win.fullscreen'],
+    ['close', '[data-win="close"]', 'fc.win.close']
+  ];
+  function actionLabel(key) { return key.indexOf('fc.') === 0 ? FC.t(key) : tt(key); }
+  function hiddenActions() {
+    var hidden = Store.local.ui.topbarHidden;
+    return Array.isArray(hidden) ? hidden : [];
+  }
+  function applyTopbar(header) {
+    var hidden = hiddenActions();
+    topbarActions.forEach(function (action) {
+      var node = header.querySelector(action[1]);
+      if (!node) return;
+      node.dataset.topbarAction = action[0];
+      node.hidden = hidden.includes(action[0]);
+    });
+    var group = header.querySelector('.win-controls'), sep = header.querySelector('.topbar-sep');
+    if (group) group.hidden = !group.querySelector('button:not([hidden])');
+    if (sep) sep.hidden = group.hidden || !Array.from(tb.el.children).some(function (node) {
+      return node.dataset.topbarAction && !node.hidden;
+    });
+    tb.el.hidden = !Array.from(tb.el.children).some(function (node) { return !node.hidden; });
+    if (hidden.includes('menu')) {
+      document.body.classList.remove('nav-open');
+      header.querySelector('#burger').setAttribute('aria-expanded', 'false');
+    }
+    if (hidden.includes('search')) document.body.classList.remove('gs-open');
+  }
   function syncState() {
     var s = window.Sync ? Sync.state : 'off';
     return s === 'on' ? 'idle' : s === 'busy' || s === 'connecting' ? 'syncing' : s === 'error' ? 'error' : s === 'offline' ? 'offline' : 'off';
@@ -138,10 +185,21 @@
     }
     header.appendChild(tb.el);
     // uygulamanın dil seçicisi (5 kip, iki dilli görünüm dahil) çekirdek dil düğmesinin yerinde: Tema'dan sonra, pencere düğmelerinden önce
-    var ls = header.querySelector('.langsel'), sep = tb.el.querySelector('.topbar-sep');
-    var old = tb.el.querySelector('.langsel'); if (old && old !== ls) old.remove();
-    if (ls) tb.el.insertBefore(ls, sep && sep.parentNode === tb.el ? sep : null);
+    var sep = tb.el.querySelector('.topbar-sep');
+    var ls = header.querySelector(':scope > .langsel'), old = tb.el.querySelector('.langsel');
+    if (old) old.remove();
+    tb.el.insertBefore(ls, sep);
+    var settingsButton = tb.el.querySelector('.iha-settings-act');
+    if (!settingsButton) {
+      settingsButton = ui.el('button.icon-btn.iha-settings-act', {
+        type: 'button', html: UI.icon('gear'), onclick: function () { UI.go('settings'); }
+      });
+    }
+    settingsButton.title = tt('nav_settings');
+    settingsButton.setAttribute('aria-label', settingsButton.title);
+    tb.el.insertBefore(settingsButton, sep);
     refresh();
+    applyTopbar(header);
   }
   /* Eski kabukta pencere düğmeleri eski köprüyle çalışır (çekirdek onu tarayıcı sanar) */
   function legacyTopbar() { }
@@ -173,6 +231,28 @@
     }
   };
   function esc(s) { return UI.esc(s); }
+  function topbarCard() {
+    var card = ui.el('section.card', { id: 'ust-serit', 'data-fc-card': 'topbar', 'aria-labelledby': 'topbar-title' });
+    card.appendChild(ui.el('h3', { id: 'topbar-title', html: UI.icon('menu') + ' ' + esc(tt('fcToolbarTitle')) }));
+    var header = document.querySelector('.topbar');
+    var options = ui.el('div.iha-toolbar-options');
+    topbarActions.forEach(function (action) {
+      var id = action[0];
+      if (!header.querySelector(action[1])) return;
+      var input = ui.el('input', { type: 'checkbox', 'data-topbar-toggle': id });
+      input.checked = !hiddenActions().includes(id);
+      input.onchange = function () {
+        var hidden = hiddenActions().filter(function (value) { return value !== id; });
+        if (!input.checked) hidden.push(id);
+        Store.local.ui.topbarHidden = hidden;
+        Store.saveLocal();
+        applyTopbar(header);
+      };
+      options.appendChild(ui.el('label.check', null, [input, ui.el('span', { text: actionLabel(action[2]) })]));
+    });
+    card.appendChild(options);
+    return card;
+  }
   function archiveCard() {
     var c = document.createElement('div'); c.className = 'card'; c.id = 'arsiv';
     var st = Object.values(Store.db.students || {}).filter(function (s) { return s && s.deleted; });
@@ -202,6 +282,7 @@
       yz.appendChild(FCYZ.card({ lang: document.documentElement.lang, packs: ['llm', 'mt'] }));
       cards.splice(cards.indexOf(cards.find(function (c) { return c.id === 'arsiv'; })), 0, yz);
     }
+    cards.unshift(topbarCard());
     var g = FC.settings.build(m, { cards: cards, usage: usageOpts(), about: { version: VER }, onboarding: OB });
     g.el.classList.add('iha-settings');
     return g;

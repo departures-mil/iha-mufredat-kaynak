@@ -91,6 +91,10 @@ function createWindow() {
   win.webContents.on('render-process-gone', (e, d) => logErr('arayüz çöktü: ' + JSON.stringify(d)));
   win.webContents.on('before-input-event', (e, input) => {
     if (input.type === 'keyDown' && input.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+    if (input.type === 'keyDown' && input.key === 'F4' && input.alt && !input.control && !input.shift && !input.meta) {
+      e.preventDefault();
+      win.close();
+    }
     if (input.type === 'keyDown' && input.key === 'F12' && input.control && input.shift) win.webContents.toggleDevTools();
   });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
@@ -107,6 +111,32 @@ function smoke() {
   win.webContents.on('did-finish-load', () => {
     setTimeout(async () => {
       try {
+        if (process.env.IHA_SMOKE === 'toolbar' || process.env.IHA_SMOKE === 'toolbar-reload') {
+          const wc = win.webContents;
+          const reopened = process.env.IHA_SMOKE === 'toolbar-reload';
+          const script = fs.readFileSync(path.join(__dirname, '../test/fixtures/toolbar-smoke.js'), 'utf8');
+          const assert = require('node:assert/strict');
+          assert.equal(win.isFullScreen(), true, 'launch fullscreen');
+          if (!reopened) {
+            win.setMinimumSize(320, 600);
+            const leftFullscreen = new Promise((resolve) => win.once('leave-full-screen', resolve));
+            await wc.executeJavaScript(`${script}\n(async () => { await toolbarSmoke('desktop'); })()`);
+            wc.sendInputEvent({ type: 'keyDown', keyCode: 'F11' });
+            await leftFullscreen;
+            assert.equal(win.isFullScreen(), false, 'F11 with fullscreen control hidden');
+            win.setSize(320, 760);
+            await wc.executeJavaScript(`${script}\ntoolbarSmoke('narrow')`);
+          } else {
+            await wc.executeJavaScript(`${script}\ntoolbarSmoke('reload')`);
+            win.once('closed', () => { clearTimeout(fail); out({ ok: true }); });
+            wc.sendInputEvent({ type: 'keyDown', keyCode: 'F4', modifiers: ['alt'] });
+            return;
+          }
+          clearTimeout(fail);
+          out({ ok: true });
+          app.exit(0);
+          return;
+        }
         const fixture = { publication: 'publication-smoke.js', 'update-prompt': 'update-prompt-smoke.js' }[process.env.IHA_SMOKE];
         if (fixture) {
           const script = fs.readFileSync(path.join(__dirname, '../test/fixtures', fixture), 'utf8');

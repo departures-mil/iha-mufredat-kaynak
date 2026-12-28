@@ -65,6 +65,18 @@ test('Electron: update prompt labels and actions in Turkish, English and Arabic'
   assert.strictEqual(o.ok, true, o.error);
 });
 
+test('Electron/Xvfb: modular toolbar, narrow RTL, persistence and window shortcuts', { skip: skip || !needX, timeout: 130000 }, () => {
+  const veri = fs.mkdtempSync(path.join(os.tmpdir(), 'iha-toolbar-'));
+  try {
+    for (const mode of ['toolbar', 'toolbar-reload']) {
+      const o = run([ROOT, '--no-sandbox', '--disable-gpu'], { IHA_SMOKE: mode, IHA_VERI: veri }, 'IHA_SMOKE');
+      assert.strictEqual(o.ok, true, o.error);
+    }
+  } finally {
+    fs.rmSync(veri, { recursive: true, force: true });
+  }
+});
+
 for (const [FXN, BOOT] of [['eski-kabuk-3.3', 'boot.js'], ['eski-kabuk-2.8', 'main.js']]) test('ESKİ KÖPRÜ: ' + FXN + ' kabuğu köprü paketini açar → "Yeni kurulum gerekli", açılış onayı', { skip, timeout: 130000 }, () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'iha-eski-'));
   const app = path.join(tmp, 'app'), cfg = path.join(tmp, 'config');

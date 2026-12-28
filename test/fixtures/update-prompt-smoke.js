@@ -16,6 +16,12 @@
     for (const { lang, version, later, now } of cases) {
       UI.setLang(lang);
       for (const modal of dialogs()) modal.querySelector('.modal-header button')?.click();
+      if (lang === 'ar') {
+        UI.go('settings');
+        document.querySelector('[data-topbar-toggle="update"]').click();
+        assert(document.querySelector('[data-topbar-action="update"]').hidden, 'Update button must be hidden before checking');
+        UI.go('dashboard');
+      }
       const manifest = {
         schema: 1, app: 'iha-mufredat', version,
         assets: { 'win-app': { file: 'app.asar', size: 1, sha256: 'a'.repeat(64) } }
@@ -32,6 +38,8 @@
       const labels = buttons.map((button) => button.textContent.trim());
       assert(labels[0] === later && labels[1] === now && labels.length === 2, `${lang}: unexpected update choices ${labels.join(', ')}`);
       if (lang === 'ar') {
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: ',', ctrlKey: true, bubbles: true }));
+        assert(UI.R.page === 'dashboard' && prompt(version) === modal, 'Settings shortcut disrupted the update prompt');
         buttons[1].click();
         assert(updateClicks === 1, 'Update now did not start the updater');
       } else {

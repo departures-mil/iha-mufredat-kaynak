@@ -39,7 +39,14 @@
     else if (c && k === 's') { e.preventDefault(); Store.persistNow(); toast(t('kbSaved')); }
     else if (c && k === 'n' && !UI.modals.length) { e.preventDefault(); if (UI.editStudent) UI.editStudent(); }
     else if (c && k === 'p' && !UI.modals.length) { e.preventDefault(); UI.go('print'); }
-    else if (c && e.key === ',') { e.preventDefault(); UI.go('settings'); }
+    else if (c && e.key === ',' && !e.defaultPrevented && !e.repeat && !e.altKey && !e.shiftKey) {
+      if ($('.modal-wrap, .modal-backdrop')) return;
+      e.preventDefault();
+      UI.go('settings');
+      const heading = $('#main .ph');
+      heading?.setAttribute('tabindex', '-1');
+      heading?.focus();
+    }
     else if (e.key === 'F1') { e.preventDefault(); UI.go('help'); }
     else if (e.key === 'F5' && !typing) { e.preventDefault(); const b = document.getElementById('syncChip'); if (b) b.click(); }
   });
